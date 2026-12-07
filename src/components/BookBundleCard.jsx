@@ -1,6 +1,8 @@
 import React from 'react';
+import Image from 'next/image';
 import { BookOpen, Sparkles, ShoppingBag, Check, ArrowRight, Tag } from 'lucide-react';
 import { calculateBundleSavings, buildBundleWhatsAppUrl } from '../lib/bundleUtils';
+import { canOptimizeImage } from '../lib/safeImage';
 
 export default function BookBundleCard({ bundle, businessPhone = '923421189593' }) {
   if (!bundle) return null;
@@ -53,13 +55,15 @@ export default function BookBundleCard({ bundle, businessPhone = '923421189593' 
                     className="relative group/book rounded-xl border border-slate-800 bg-slate-900/90 shadow-md p-1.5 flex flex-col items-center max-w-[105px] sm:max-w-[120px] transition-transform duration-300 hover:scale-105"
                     title={book.title}
                   >
-                    <div className="w-20 h-28 sm:w-24 sm:h-32 rounded-lg bg-slate-950 overflow-hidden flex items-center justify-center">
+                    <div className="relative w-20 h-28 sm:w-24 sm:h-32 rounded-lg bg-slate-950 overflow-hidden flex items-center justify-center">
                       {cover ? (
-                        <img
+                        <Image
                           src={cover}
                           alt={book.title}
-                          className="w-full h-full object-contain"
-                          loading="lazy"
+                          fill
+                          sizes="96px"
+                          unoptimized={!canOptimizeImage(cover)}
+                          className="object-contain"
                         />
                       ) : (
                         <div className="text-center p-2 text-slate-600">

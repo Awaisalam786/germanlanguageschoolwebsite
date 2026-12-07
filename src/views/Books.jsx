@@ -109,9 +109,38 @@ export default function Books() {
 
       {/* Grid */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-          <Loader2 className="w-10 h-10 text-amber-500 animate-spin mb-4" />
-          <p>Loading books...</p>
+        // Skeleton placeholders sized to match the real book grid below
+        // (same grid classes, same card height) so the loading → loaded
+        // swap doesn't produce a large layout shift once data arrives.
+        <div className="space-y-3">
+          <div className="flex items-center justify-center gap-2 text-slate-400 text-xs">
+            <Loader2 className="w-4 h-4 text-amber-500 animate-spin" />
+            <span>Loading books...</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between animate-pulse">
+                <div className="space-y-4">
+                  <div className="h-56 rounded-xl bg-slate-800/60" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-3/4 rounded bg-slate-800/60" />
+                    <div className="h-3 w-1/2 rounded bg-slate-800/60" />
+                  </div>
+                  {/* Mimics the real card's 3-line clamped description
+                      (line-clamp-3) so the skeleton reserves roughly the
+                      same height for the text that follows below. */}
+                  <div className="space-y-1.5">
+                    <div className="h-3 w-full rounded bg-slate-800/60" />
+                    <div className="h-3 w-full rounded bg-slate-800/60" />
+                    <div className="h-3 w-2/3 rounded bg-slate-800/60" />
+                  </div>
+                </div>
+                <div className="pt-5 mt-5 border-t border-slate-800">
+                  <div className="h-9 rounded-xl bg-slate-800/60" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : fetchError ? (
         <div className="bg-red-950/30 border border-red-800/60 rounded-3xl p-12 text-center space-y-4 max-w-xl mx-auto">

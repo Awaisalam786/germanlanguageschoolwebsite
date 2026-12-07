@@ -23,8 +23,10 @@ import {
   Download
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { translations } from '../i18n/translations';
 import { useGlobalContent } from '../context/GlobalContentContext';
+import { canOptimizeImage } from '../lib/safeImage';
 
 export default function Navbar({ 
   currentLang, 
@@ -109,15 +111,16 @@ export default function Navbar({
             className="flex items-center gap-1.5 sm:gap-3 cursor-pointer group min-w-0"
           >
             <div className="flex w-10 h-10 min-[375px]:w-12 min-[375px]:h-12 sm:w-[64px] sm:h-[64px] rounded-xl sm:rounded-2xl bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-950 shadow-lg group-hover:scale-105 transition-transform duration-300 border border-amber-500/30 shrink-0">
-              <div className="w-full h-full flex items-center justify-center bg-slate-950 rounded-[10px] sm:rounded-[14px] p-0">
+              <div className="relative w-full h-full flex items-center justify-center bg-slate-950 rounded-[10px] sm:rounded-[14px] p-0">
                 {settings?.logo_url ? (
-                  <img
+                  <Image
                     src={settings.logo_url}
                     alt="German Learning School logo"
-                    className="w-full h-full object-contain scale-[1.4]"
-                    style={{ width: '100%', height: '100%' }}
-                    loading="eager"
-                    fetchPriority="high"
+                    fill
+                    sizes="64px"
+                    priority
+                    unoptimized={!canOptimizeImage(settings.logo_url)}
+                    className="object-contain scale-[1.4]"
                   />
                 ) : (
                   <span className="text-2xl sm:text-4xl">🇩🇪</span>
@@ -400,14 +403,19 @@ export default function Navbar({
         <div className="flex items-center justify-between gap-3 p-5 border-b border-slate-800 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex w-11 h-11 rounded-xl bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-950 shadow-lg border border-amber-500/30 shrink-0">
-              <div className="w-full h-full flex items-center justify-center bg-slate-950 rounded-[9px] p-0">
+              <div className="relative w-full h-full flex items-center justify-center bg-slate-950 rounded-[9px] p-0">
                 {settings?.logo_url ? (
-                  <img
+                  // Not eager/priority: this logo lives inside the closed
+                  // slide-out mobile menu (translate-x-full) and isn't
+                  // actually painted until the menu is opened, so it can
+                  // load lazily like any other off-screen image.
+                  <Image
                     src={settings.logo_url}
                     alt="German Learning School logo"
-                    className="w-full h-full object-contain scale-[1.4]"
-                    style={{ width: '100%', height: '100%' }}
-                    loading="eager"
+                    fill
+                    sizes="44px"
+                    unoptimized={!canOptimizeImage(settings.logo_url)}
+                    className="object-contain scale-[1.4]"
                   />
                 ) : (
                   <span className="text-xl">🇩🇪</span>

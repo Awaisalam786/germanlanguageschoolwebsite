@@ -1,10 +1,41 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import { Star } from 'lucide-react';
 
 export default function GoogleReviewsWidget() {
+  const containerRef = useRef(null);
+  // The Elfsight platform script is still a real JS download+parse cost
+  // even with strategy="lazyOnload" (it fires on window 'load' regardless
+  // of scroll position), and this widget sits near the bottom of the
+  // homepage — most mobile visitors never reach it. Only request the
+  // script once the widget is actually about to enter the viewport.
+  const [shouldLoadScript, setShouldLoadScript] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+      // No IntersectionObserver support: fall back to loading immediately
+      // rather than risk the widget never appearing.
+      setShouldLoadScript(true);
+      return;
+    }
+    const node = containerRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadScript(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   // Ensure Elfsight widget re-initializes on client-side route transitions
   useEffect(() => {
     if (typeof window !== 'undefined' && window.elfsight) {
@@ -16,15 +47,17 @@ export default function GoogleReviewsWidget() {
         // Ignore initialization errors if script is still parsing
       }
     }
-  }, []);
+  }, [shouldLoadScript]);
 
   return (
-    <div className="w-full min-w-0">
-      {/* Lazy-load Elfsight platform script only on the homepage */}
-      <Script
-        src="https://elfsightcdn.com/platform.js"
-        strategy="lazyOnload"
-      />
+    <div className="w-full min-w-0" ref={containerRef}>
+      {/* Only requested once the widget is about to scroll into view */}
+      {shouldLoadScript && (
+        <Script
+          src="https://elfsightcdn.com/platform.js"
+          strategy="lazyOnload"
+        />
+      )}
 
       <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl relative min-w-0 overflow-hidden backdrop-blur-sm">
         {/* Subtle background glow */}

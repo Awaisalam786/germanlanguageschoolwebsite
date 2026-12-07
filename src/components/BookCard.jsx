@@ -1,5 +1,7 @@
 import React from 'react';
+import Image from 'next/image';
 import { BookOpen, Tag, ShoppingCart } from 'lucide-react';
+import { canOptimizeImage } from '../lib/safeImage';
 
 export default function BookCard({ book, onOrder }) {
   const inStock = book.is_active ?? book.in_stock ?? true;
@@ -11,11 +13,14 @@ export default function BookCard({ book, onOrder }) {
     <div className="group bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-amber-500/40 transition duration-300 flex flex-col justify-between shadow-lg hover:shadow-2xl hover:-translate-y-1">
       <div className="space-y-4">
         {displayImage ? (
-          <div className="h-56 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 flex items-center justify-center p-2">
-            <img 
-              src={displayImage} 
-              alt={book.title} 
-              className="h-full object-contain group-hover:scale-105 transition duration-500" 
+          <div className="relative h-56 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 flex items-center justify-center">
+            <Image
+              src={displayImage}
+              alt={book.title}
+              fill
+              sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, 22vw"
+              unoptimized={!canOptimizeImage(displayImage)}
+              className="object-contain p-2 group-hover:scale-105 transition duration-500"
             />
           </div>
         ) : (
