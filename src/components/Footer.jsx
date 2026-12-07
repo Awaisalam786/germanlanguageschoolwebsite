@@ -46,13 +46,16 @@ export default function Footer({ currentLang, setActiveTab }) {
               Quick Links
             </h4>
             <ul className="space-y-2 text-xs">
-              {['home', 'courses', 'howItWorks', 'blog', 'faq', 'contact'].map((page) => (
+              {['home', 'courses', 'howItWorks', 'blog', 'faq', 'contact', 'enroll'].map((page) => (
                 <li key={page}>
                   <Link href={page === "home" ? "/" : "/" + page}
                     className="hover:text-amber-400 transition-colors capitalize flex items-center gap-1.5"
                   >
                     <ArrowRight className="w-3 h-3 text-slate-600" />
-                    <span>{t.nav[page] || page}</span>
+                    {/* 'enroll' has no t.nav.enroll entry — it reuses the
+                        existing, already-translated t.nav.enrollNow string
+                        instead of falling back to the raw English id. */}
+                    <span>{page === 'enroll' ? t.nav.enrollNow : (t.nav[page] || page)}</span>
                   </Link>
                 </li>
               ))}
@@ -88,12 +91,29 @@ export default function Footer({ currentLang, setActiveTab }) {
                 </Link>
               </li>
               <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
-                <div className="flex items-center gap-1.5 font-semibold text-white">
+                <div className="flex items-center gap-1.5 font-semibold text-white flex-wrap">
                   <Link href="/goethe-exam-preparation" className="hover:text-amber-400 transition-colors">Goethe Prep</Link>
                   <span className="text-slate-600">•</span>
                   <Link href="/telc-exam-preparation" className="hover:text-amber-400 transition-colors">telc Prep</Link>
                 </div>
                 <span className="text-emerald-400 text-[10px] font-bold">100% Online</span>
+              </li>
+              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
+                <div className="flex items-center gap-1.5 font-semibold text-white flex-wrap">
+                  <Link href="/testdaf-preparation" className="hover:text-amber-400 transition-colors">TestDaF Prep</Link>
+                  <span className="text-slate-600">•</span>
+                  <Link href="/osd-exam-preparation" className="hover:text-amber-400 transition-colors">ÖSD Prep</Link>
+                </div>
+              </li>
+              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
+                <Link href="/german-a1-syllabus" className="font-semibold text-white hover:text-amber-400 transition-colors">
+                  A1 Syllabus & Exam Guide
+                </Link>
+              </li>
+              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
+                <Link href="/german-language-requirements-germany" className="font-semibold text-white hover:text-amber-400 transition-colors">
+                  German for Study/Work in Germany
+                </Link>
               </li>
             </ul>
           </div>

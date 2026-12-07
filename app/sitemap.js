@@ -51,20 +51,62 @@ export default async function sitemap() {
   );
 
   // Homepage and its Urdu version (/ur) declare each other as language
-  // alternates, matching the hreflang links in their page metadata.
+  // alternates, matching the hreflang links (including x-default) in their
+  // page metadata (see app/page.jsx and app/ur/page.jsx).
   const homeLanguages = {
     en: `${baseUrl}`,
     ur: `${baseUrl}/ur`,
+    'x-default': `${baseUrl}`,
+  };
+
+  // `priority` and `changeFrequency` only (no lastModified here — we don't
+  // track real edit timestamps for these static routes, and a made-up date
+  // would be misleading). Note: per Google's own Search Central documentation,
+  // Google ignores both `priority` and `changeFrequency` entirely — they are
+  // not a ranking or crawl-priority signal for Google Search. They're kept
+  // here only because they're part of the standard sitemap protocol (other
+  // crawlers/tools may read them); treat this as sitemap-spec completeness,
+  // not an SEO technique. Anything not listed falls back to the 'default'
+  // entry.
+  const priorityByRoute = {
+    '': { priority: 1.0, changeFrequency: 'daily' },
+    '/courses': { priority: 0.9, changeFrequency: 'weekly' },
+    '/courses/german-a1': { priority: 0.9, changeFrequency: 'weekly' },
+    '/courses/german-a2': { priority: 0.9, changeFrequency: 'weekly' },
+    '/courses/german-b1': { priority: 0.9, changeFrequency: 'weekly' },
+    '/courses/german-b2': { priority: 0.9, changeFrequency: 'weekly' },
+    '/practice-tests': { priority: 0.8, changeFrequency: 'weekly' },
+    '/practice-tests/german-a1': { priority: 0.7, changeFrequency: 'monthly' },
+    '/practice-tests/german-a2': { priority: 0.7, changeFrequency: 'monthly' },
+    '/practice-tests/german-b1': { priority: 0.7, changeFrequency: 'monthly' },
+    '/practice-tests/german-b2': { priority: 0.7, changeFrequency: 'monthly' },
+    '/practice-tests/noun-builder': { priority: 0.6, changeFrequency: 'monthly' },
+    '/goethe-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
+    '/telc-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
+    '/testdaf-preparation': { priority: 0.8, changeFrequency: 'monthly' },
+    '/osd-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
+    '/german-a1-syllabus': { priority: 0.7, changeFrequency: 'monthly' },
+    '/german-language-requirements-germany': { priority: 0.7, changeFrequency: 'monthly' },
+    '/enroll': { priority: 0.7, changeFrequency: 'monthly' },
+    '/contact': { priority: 0.6, changeFrequency: 'yearly' },
+    '/about': { priority: 0.5, changeFrequency: 'yearly' },
+    '/founder': { priority: 0.4, changeFrequency: 'yearly' },
+    '/faq': { priority: 0.6, changeFrequency: 'monthly' },
+    '/blog': { priority: 0.7, changeFrequency: 'daily' },
+    default: { priority: 0.5, changeFrequency: 'monthly' },
   };
 
   const staticRouteEntries = staticRoutes
     .filter((route) => !emptyRoutes.has(route))
     .map((route) => ({
       url: `${baseUrl}${route}`,
+      ...(priorityByRoute[route] || priorityByRoute.default),
       ...(route === '' ? { alternates: { languages: homeLanguages } } : {})
     }));
   staticRouteEntries.splice(1, 0, {
     url: `${baseUrl}/ur`,
+    priority: 0.9,
+    changeFrequency: 'daily',
     alternates: { languages: homeLanguages }
   });
 
