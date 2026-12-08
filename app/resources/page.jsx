@@ -16,14 +16,14 @@ import { withPageOpenGraph } from '../../src/lib/seo';
 
 export const metadata = withPageOpenGraph({
   title: {
-    absolute: 'German Learning Resources: Free Materials & Practice Tools | German Learning School',
+    absolute: 'Free German Learning Resources | German Learning School',
   },
   description: 'Explore free German learning resources, vocabulary cheat sheets, grammar tables, interactive practice tests, and study guides for Pakistani students.',
   alternates: {
     canonical: '/resources',
   },
   openGraph: {
-    title: 'German Learning Resources: Free Materials & Practice Tools | German Learning School',
+    title: 'Free German Learning Resources | German Learning School',
     description: 'Explore free German learning resources, vocabulary cheat sheets, grammar tables, interactive practice tests, and study guides for Pakistani students.',
     url: 'https://germanlearningschool.com/resources',
     siteName: 'German Learning School',
@@ -32,7 +32,7 @@ export const metadata = withPageOpenGraph({
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'German Learning Resources: Free Materials & Practice Tools | German Learning School',
+    title: 'Free German Learning Resources | German Learning School',
     description: 'Explore free German learning resources, vocabulary cheat sheets, grammar tables, interactive practice tests, and study guides for Pakistani students.',
   },
 });
