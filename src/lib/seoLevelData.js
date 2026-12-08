@@ -133,7 +133,7 @@ export const levelData = {
     h1: 'German B2 Course in Pakistan',
     shortAnswer: 'German B2 follows B1 and runs for 12 weeks (120 hours) of live online Zoom classes. You master upper-intermediate grammar, participate spontaneously in complex discussions, and comprehend nuanced technical or abstract texts. The course provides structured preparation for modular Goethe-Zertifikat B2 and telc Deutsch B2 examinations, and serves as the stepping stone for university admission, TestDaF prep, and medical professional licensing in Germany.',
     intro: 'Attain advanced professional fluency with our live online German B2 course in Pakistan. Master complex grammatical structures, academic discourse, and structured preparation for the Goethe-Zertifikat B2 and telc Deutsch B2 examinations for university studies, engineering careers, and healthcare pathways in Germany.',
-    overview: 'Our German B2 course in Pakistan advances learners to upper-intermediate proficiency (selbstständige bis kompetente Sprachverwendung) under CEFR standards. Building directly upon B1 foundations, B2 is designed for professionals and students aiming to work or study in Germany. While a certified B2 credential is often required for academic admissions or to initiate professional licensing for doctors and nurses, and awards 3 points under Germany\'s Opportunity Card (Chancenkarte), language proficiency alone does not guarantee visa issuance or professional recognition. Candidates must independently fulfill regulatory, academic, and consular criteria.',
+    overview: 'Our German B2 language course in Pakistan advances learners to upper-intermediate proficiency (selbstständige bis kompetente Sprachverwendung) under CEFR standards. Building directly upon B1 foundations, B2 is designed for professionals and students aiming to work or study in Germany. While a certified B2 credential is often required for academic admissions or to initiate professional licensing for doctors and nurses, and awards 3 points under Germany\'s Opportunity Card (Chancenkarte), language proficiency alone does not guarantee visa issuance or professional recognition. Candidates must independently fulfill regulatory, academic, and consular criteria.',
     learningPoints: [
       'Spontaneous fluency and debating complex social, cultural, and professional topics',
       'Advanced participial constructions (Partizipialattribute: Partizip I and II as extended adjectives)',
@@ -160,6 +160,10 @@ export const levelData = {
       {
         q: 'What are the prerequisites to enroll in the German B2 course?',
         a: 'Students should have completed a German B1 course or possess equivalent intermediate competence. A firm understanding of B1 grammar (including subordinate clauses, relative pronouns, and basic passive voice) is necessary to keep pace with B2 coursework.'
+      },
+      {
+        q: 'Do I need to complete B2.1 and B2.2 separately, like at some other institutes?',
+        a: 'Some language institutes divide their B2 courses into two teaching terms called B2.1 and B2.2. These are course subdivisions, not separate CEFR language levels or separate B2 certificates. Goethe-Zertifikat B2 and telc Deutsch B2 are separate examinations that assess German language skills at CEFR level B2. Our German B2 course is a single structured 12-week (120-hour) program. Contact our team to understand its syllabus and exam-preparation coverage before enrolling.'
       },
       {
         q: 'What is the duration and fee of the German B2 course?',
