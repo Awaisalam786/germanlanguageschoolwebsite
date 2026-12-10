@@ -62,6 +62,10 @@ const testdafFaqs = [
     a: 'No. German Learning School is an independent preparatory coaching institute. We are not affiliated with, endorsed by, or an authorized examination center of TestDaF-Institut or g.a.s.t. e.V. Students register for official examinations through authorized testing centers.'
   },
   {
+    q: 'Does your TestDaF preparation fee include the official TestDaF examination fee?',
+    a: 'No. Our German Learning School course or preparation fee is separate from the official TestDaF examination fee. Registration and the examination fee are handled by the authorized TestDaF test centre where you book your exam; German Learning School does not set or collect the official examination fee.'
+  },
+  {
     q: 'How can I practice for TestDaF using your website?',
     a: 'You can test your foundational and upper-intermediate skills using our free online German B1 and B2 Practice Tests, or enroll in our live online B2 course to master academic argumentation, graph descriptions, and complex sentence structures.'
   }

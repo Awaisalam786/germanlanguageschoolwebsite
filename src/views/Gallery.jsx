@@ -51,6 +51,7 @@ export default function Gallery({ initialGallery = null }) {
       </div>
 
       {/* Categories */}
+      <h2 className="text-lg font-bold text-white text-center">Browse by Category</h2>
       <div className="flex flex-wrap justify-center gap-2">
         {categories.map((cat) => (
           <button

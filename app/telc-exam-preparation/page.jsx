@@ -58,6 +58,10 @@ const telcFaqs = [
     a: 'No. German Learning School is an independent preparatory training provider. We are not officially affiliated with, endorsed by, or an authorized examination center of telc gGmbH. Candidates register for official exams with authorized telc test centers.'
   },
   {
+    q: 'Does your telc exam preparation fee include the official telc examination fee?',
+    a: 'No. The German Learning School course or preparation fee is separate from the official telc examination fee. The examination fee is determined and collected separately by the authorized telc examination centre where you register. German Learning School does not set or collect the official examination fee.'
+  },
+  {
     q: 'What is unique about the telc exam format?',
     a: 'In standard general examinations such as telc Deutsch B1 and B2, the written test includes a dedicated "Sprachbausteine" section testing grammar, connectors, and vocabulary in context (typically formatted as multiple-choice and word-bank gap-fill exercises). However, task formats vary for specialized or professional examinations (such as telc Medizin or Beruf), while A1 and A2 do not include this section. Candidates should always review the official model test (Modellsatz) for their specific examination.'
   },

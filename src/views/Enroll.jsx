@@ -65,7 +65,7 @@ export default function Enroll({ currentLang, setActiveTab, selectedCourse }) {
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-white">Registration Info Recorded!</h3>
+            <h2 className="text-2xl font-bold text-white">Registration Info Recorded!</h2>
             <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
               {settings?.payment_instructions || 'Click the button below to open WhatsApp and receive your payment details and seat confirmation.'}
             </p>
@@ -97,10 +97,10 @@ export default function Enroll({ currentLang, setActiveTab, selectedCourse }) {
       ) : (
         <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-5">
           
-          <h3 className="text-lg font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>Student Registration Details</span>
-          </h3>
+          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

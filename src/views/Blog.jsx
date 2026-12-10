@@ -72,6 +72,7 @@ export default function Blog({ initialPosts = [] }) {
       </div>
 
       {/* Blog Cards Grid */}
+      <h2 className="text-lg font-bold text-white">Latest Articles</h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {filteredPosts.length === 0 ? (
           <div className="col-span-full text-center text-slate-400 py-12">

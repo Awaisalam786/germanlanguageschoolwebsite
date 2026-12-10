@@ -36,6 +36,10 @@ export const levelData = {
         a: 'Yes, our curriculum directly aligns with the Goethe-Institut examination format (Start Deutsch 1). Students practice reading comprehension, audio listening drills, formal letter writing, and oral partner speaking sessions. Official exam registration is completed separately through authorized centres.'
       },
       {
+        q: 'Does the A1 course also prepare me for the telc Deutsch A1 exam?',
+        a: 'Yes, our German A1 course content also supports preparation for the telc Deutsch A1 exam, alongside the Goethe-Zertifikat A1 (Start Deutsch 1) format, since both assess German at the same CEFR A1 level. This means course-level exam-format support, not official examination-centre status for either exam, and it does not guarantee a passing result. Official exam registration is completed separately through the authorized Goethe-Institut or telc examination centre of your choice.'
+      },
+      {
         q: 'Can I take this course online from any city in Pakistan?',
         a: 'Yes, all lectures are conducted 100% live online via Zoom, allowing students from Lahore, Karachi, Islamabad, Rawalpindi, Peshawar, Faisalabad, Multan, and abroad to attend and interact with instructors in real time.'
       },

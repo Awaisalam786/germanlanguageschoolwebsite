@@ -45,7 +45,7 @@ export default function Contact({ currentLang }) {
         
         {/* Contact Form */}
         <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
-          <h3 className="text-xl font-bold text-white mb-2">Send Us a Direct Message</h3>
+          <h2 className="text-xl font-bold text-white mb-2">Send Us a Direct Message</h2>
           <p className="text-xs text-slate-400 mb-6">Our admissions team responds within 2 business hours.</p>
 
           {submitted ? (
@@ -144,7 +144,7 @@ export default function Contact({ currentLang }) {
         <div className="lg:col-span-5 space-y-6">
           
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h4 className="text-base font-bold text-white border-l-2 border-amber-500 pl-2">Online German Language Academy</h4>
+            <h3 className="text-base font-bold text-white border-l-2 border-amber-500 pl-2">Online German Language Academy</h3>
             
             <ul className="space-y-3.5 text-xs text-slate-300">
               <li className="flex items-start gap-3">

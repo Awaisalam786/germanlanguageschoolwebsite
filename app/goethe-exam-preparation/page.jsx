@@ -58,6 +58,14 @@ const goetheFaqs = [
     a: 'Official Goethe examinations in Pakistan are administered at the Goethe-Institut Pakistan in Karachi and partner centers such as the Annemarie-Schimmel-Haus in Lahore. Please consult the official Goethe-Institut website for examination dates and registration procedures.'
   },
   {
+    q: 'Does your Goethe exam preparation fee include the official Goethe-Institut examination fee?',
+    a: 'No. Our live online Goethe-Zertifikat preparation batches are part of our regular German courses (A1–B2); current preparation course fees, duration and schedules are listed on our course pages and kept up to date there. The official Goethe examination fee is set and collected separately by the Goethe-Institut or its authorized partner centre where you register; German Learning School does not set or collect this fee.'
+  },
+  {
+    q: 'How does the Goethe-Zertifikat compare to telc Deutsch?',
+    a: 'Both Goethe-Zertifikat and telc Deutsch are German-language examinations aligned with CEFR levels. However, acceptance depends on the university, employer, immigration authority or institution requesting proof of German proficiency. Always check its specific certificate requirements before choosing an examination. See our telc exam preparation page for telc-specific preparation details.'
+  },
+  {
     q: 'How do I prepare for the Goethe B1 modular exam?',
     a: 'The Goethe B1 exam consists of four independent modules. In our live preparation courses, we train students on time management for reading comprehension, listening to authentic audio clips, writing structured formal letters, and delivering paired speaking presentations.'
   },

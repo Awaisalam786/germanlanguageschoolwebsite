@@ -31,6 +31,8 @@ export default function Teachers({ currentLang, onOpenTrialModal, initialTeacher
         </p>
       </div>
 
+      <h2 className="text-lg font-bold text-white text-center">Instructor Profiles</h2>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {loading ? (
           <div className="col-span-full text-center text-slate-400 py-12 flex flex-col items-center">
