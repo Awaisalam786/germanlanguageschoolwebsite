@@ -7,7 +7,7 @@ const GlobalContentContext = createContext();
 export function GlobalContentProvider({ children }) {
   const [settings, setSettings] = useState({
     logo_url: '/logo.png',
-    tagline: 'Learn, Practice, Pass Goethe',
+    tagline: 'Learn, Practice, Pass Your Exam',
     whatsapp_number: '03421189593',
     support_email: 'germanlanguageschool1@gmail.com',
     watermark_text: '03421189593',

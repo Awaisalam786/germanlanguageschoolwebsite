@@ -14,7 +14,7 @@ const isTeamAuthor = (author) => {
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
-  const { data } = await supabase.from('blog_posts').select('*').eq('slug', resolvedParams.slug).single();
+  const { data } = await supabase.from('blog_posts').select('*').eq('slug', resolvedParams.slug).eq('status', 'Published').single();
   if (!data) return { title: 'Post Not Found' };
   
   const title = data.meta_title || data.title;
@@ -52,8 +52,8 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogPostPage({ params }) {
   const resolvedParams = await params;
-  const { data: post } = await supabase.from('blog_posts').select('*').eq('slug', resolvedParams.slug).single();
-  
+  const { data: post } = await supabase.from('blog_posts').select('*').eq('slug', resolvedParams.slug).eq('status', 'Published').single();
+
   if (!post) {
     notFound();
   }

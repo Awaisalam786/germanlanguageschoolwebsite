@@ -132,7 +132,7 @@ export default function Navbar({
                 <span>German</span> <span className="text-red-500 font-extrabold">Learning School</span>
               </span>
               <span className="hidden sm:block text-[9px] tracking-widest text-slate-400 uppercase font-bold mt-1 truncate">
-                {settings?.tagline || 'Learn, Practice, Pass Goethe'}
+                {settings?.tagline || 'Learn, Practice, Pass Your Exam'}
               </span>
             </div>
           </Link>
@@ -427,7 +427,7 @@ export default function Navbar({
                 German <span className="text-red-500">Learning School</span>
               </div>
               <div className="text-[9px] tracking-widest text-slate-400 uppercase font-bold truncate mt-0.5">
-                {settings?.tagline || 'Learn, Practice, Pass Goethe'}
+                {settings?.tagline || 'Learn, Practice, Pass Your Exam'}
               </div>
             </div>
           </div>
