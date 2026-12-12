@@ -21,13 +21,13 @@ export const metadata = withPageOpenGraph({
   title: {
     absolute: 'Goethe Exam Preparation in Pakistan | German Learning School',
   },
-  description: 'Prepare for the Goethe-Zertifikat in Pakistan with live online classes, mock exams, and module training for A1, A2, B1, and B2. Learn more and enroll today.',
+  description: 'Goethe-Zertifikat prep (A1-B2) in Pakistan: live Zoom classes, timed mock exams, module training, and a free practice test to check your level first.',
   alternates: {
     canonical: '/goethe-exam-preparation',
   },
   openGraph: {
     title: 'Goethe Exam Preparation in Pakistan | German Learning School',
-    description: 'Prepare for the Goethe-Zertifikat in Pakistan with live online classes, mock exams, and module training for A1, A2, B1, and B2. Learn more and enroll today.',
+    description: 'Goethe-Zertifikat prep (A1-B2) in Pakistan: live Zoom classes, timed mock exams, module training, and a free practice test to check your level first.',
     url: 'https://germanlearningschool.com/goethe-exam-preparation',
     siteName: 'German Learning School',
     locale: 'en_PK',
@@ -36,7 +36,7 @@ export const metadata = withPageOpenGraph({
   twitter: {
     card: 'summary_large_image',
     title: 'Goethe Exam Preparation in Pakistan | German Learning School',
-    description: 'Prepare for the Goethe-Zertifikat in Pakistan with live online classes, mock exams, and module training for A1, A2, B1, and B2. Learn more and enroll today.',
+    description: 'Goethe-Zertifikat prep (A1-B2) in Pakistan: live Zoom classes, timed mock exams, module training, and a free practice test to check your level first.',
   },
 });
 

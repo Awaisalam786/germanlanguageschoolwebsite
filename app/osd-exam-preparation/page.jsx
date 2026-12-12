@@ -12,7 +12,7 @@ export const metadata = withPageOpenGraph({
   title: {
     absolute: 'ÖSD Exam Preparation in Pakistan | German Learning School',
   },
-  description: 'Prepare for ÖSD German exams (A1–B2) from Pakistan: exam levels, modules, how ÖSD compares with Goethe and telc, and live online German classes.',
+  description: 'ÖSD German exam prep (A1–B2) for Pakistan: level-by-level breakdown, how ÖSD compares with Goethe and telc, plus live Zoom classes and free practice tests.',
   alternates: {
     canonical: '/osd-exam-preparation',
   },
