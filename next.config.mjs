@@ -14,6 +14,31 @@ const nextConfig = {
         pathname: '/storage/v1/object/public/**',
       },
     ],
+    // Next's default (60s) makes the image optimizer re-check the source on
+    // almost every request, which PageSpeed Insights flags under "Use
+    // efficient cache lifetimes". These images (Unsplash stock photos,
+    // Supabase-stored certificates/gallery photos) don't change once
+    // uploaded, so cache the optimized output for a year instead.
+    minimumCacheTTL: 31536000,
+  },
+  // Static files in /public (logo, og-image, berlin-gate.webp, etc.) are
+  // otherwise served without a long-lived Cache-Control header, which is the
+  // other source of the "Use efficient cache lifetimes" finding. These are
+  // content-addressed enough in practice (logo/OG image rarely change, and
+  // are updated via a filename change or redeploy when they do) to cache
+  // for a year at the edge/browser.
+  async headers() {
+    return [
+      {
+        source: '/:path*(svg|jpg|jpeg|png|webp|avif|gif|ico|woff|woff2|ttf|otf)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ];
   },
   // Without this, Vercel's serverless bundler can fail to load sharp's
   // native binary at runtime (used by /api/noun-builder/process-images
