@@ -165,6 +165,29 @@
   animation: shimmer 1.6s infinite linear;
 }
 
+/* Wrong-answer shake, used on practice-test MCQ options */
+@keyframes shakeX {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shakeX 0.4s ease-in-out both;
+}
+
+/* Correct-answer pop, used on practice-test MCQ options */
+@keyframes popCorrect {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.animate-pop-correct {
+  animation: popCorrect 0.35s ease-out both;
+}
+
 /* Blog article body (HTML from the CMS, rendered in src/views/BlogPost.jsx).
    The `prose-*` utilities on that container need @tailwindcss/typography,
    which is not installed, so section headings inside articles rendered at
@@ -242,5 +265,25 @@
 
 .blog-content p:last-child {
   margin-bottom: 0;
+}
+
+.blog-content strong {
+  color: var(--color-text-heading);
+  font-weight: 600;
+}
+
+.blog-content a {
+  color: var(--color-accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.blog-content a:hover {
+  color: #fcd34d;
+}
+
+.blog-content tr:nth-child(even) td {
+  background: rgba(30, 41, 59, 0.35);
 }
 

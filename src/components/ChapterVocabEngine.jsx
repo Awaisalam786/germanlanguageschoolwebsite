@@ -938,8 +938,8 @@ export default function ChapterVocabEngine({
         <div className="flex items-center gap-3">
           {/* Countdown Timer Badge */}
           <div className={`text-xs font-mono px-3 py-1.5 rounded-lg border ${
-            timeLeft !== null && timeLeft <= 60 
-              ? 'bg-red-500/10 text-red-400 border-red-500/20 animate-pulse' 
+            timeLeft !== null && timeLeft <= 60
+              ? 'bg-red-500/10 text-red-400 border-red-500/20 animate-pulse'
               : 'bg-slate-800 text-slate-300 border-slate-700'
           }`}>
             Time: {formatTime(timeLeft)}
@@ -950,11 +950,16 @@ export default function ChapterVocabEngine({
         </div>
       </div>
 
-      <div className="w-full bg-slate-900 rounded-full h-1.5 mb-12 overflow-hidden">
-        <div 
-          className="bg-amber-500 h-full transition-all duration-300"
-          style={{ width: `${((currentQIndex) / questions.length) * 100}%` }}
-        />
+      <div className="flex items-center gap-3 mb-12">
+        <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
+          <div
+            className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(245,158,11,0.5)]"
+            style={{ width: `${((currentQIndex + 1) / questions.length) * 100}%` }}
+          />
+        </div>
+        <span className="text-[11px] font-mono text-slate-500 shrink-0">
+          {Math.round(((currentQIndex + 1) / questions.length) * 100)}%
+        </span>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center">
@@ -981,21 +986,40 @@ export default function ChapterVocabEngine({
         {currentQ.testFormat === 'mcq' && (
           <div className="w-full grid sm:grid-cols-2 gap-4 max-w-2xl">
             {mcqOptions.map((opt, idx) => {
-              let btnClass = "bg-slate-900 border-slate-800 text-white hover:border-amber-500 hover:bg-slate-800";
+              const letter = String.fromCharCode(65 + idx); // A, B, C, D
+              const isCorrectOpt = opt === currentQ.german;
+              const isPickedOpt = opt === userAnswer;
+
+              let btnClass = "bg-slate-900 border-slate-800 text-white hover:border-amber-500 hover:bg-slate-800 hover:-translate-y-0.5 hover:shadow-xl";
+              let letterClass = "bg-slate-800 text-slate-400 group-hover:bg-amber-500 group-hover:text-slate-950";
+              let extraAnim = "";
+
               if (feedback) {
-                if (opt === currentQ.german) btnClass = "bg-emerald-500/20 border-emerald-500 text-emerald-400";
-                else if (opt === userAnswer) btnClass = "bg-red-500/20 border-red-500 text-red-400";
-                else btnClass = "bg-slate-900 border-slate-800 text-slate-600 opacity-50";
+                if (isCorrectOpt) {
+                  btnClass = "bg-emerald-500/20 border-emerald-500 text-emerald-400";
+                  letterClass = "bg-emerald-500 text-slate-950";
+                  extraAnim = "animate-pop-correct";
+                } else if (isPickedOpt) {
+                  btnClass = "bg-red-500/20 border-red-500 text-red-400";
+                  letterClass = "bg-red-500 text-slate-950";
+                  extraAnim = "animate-shake";
+                } else {
+                  btnClass = "bg-slate-900 border-slate-800 text-slate-600 opacity-50";
+                  letterClass = "bg-slate-800 text-slate-600";
+                }
               }
-              
+
               return (
                 <button
                   key={idx}
                   onClick={() => { setUserAnswer(opt); handleMcqSelect(opt); }}
                   disabled={feedback !== null}
-                  className={`p-6 rounded-2xl border-2 text-lg font-bold transition-all text-center shadow-lg ${btnClass}`}
+                  className={`group relative p-6 rounded-2xl border-2 text-lg font-bold text-center shadow-lg transition-all duration-200 flex items-center gap-4 ${btnClass} ${extraAnim}`}
                 >
-                  {opt}
+                  <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold transition-colors ${letterClass}`}>
+                    {letter}
+                  </span>
+                  <span className="flex-1 text-left">{opt}</span>
                 </button>
               );
             })}
@@ -1014,8 +1038,8 @@ export default function ChapterVocabEngine({
                 onChange={e => setUserAnswer(e.target.value)}
                 placeholder={currentQ.testFormat === 'type_en' ? "Type in English..." : "Type in German..."}
                 className={`w-full bg-slate-900 border-2 rounded-2xl px-6 py-5 text-center text-2xl font-bold text-white focus:outline-none shadow-xl transition-colors ${
-                  feedback === 'correct' ? 'border-emerald-500 text-emerald-400' :
-                  feedback === 'incorrect' ? 'border-red-500 text-red-400' :
+                  feedback === 'correct' ? 'border-emerald-500 text-emerald-400 animate-pop-correct' :
+                  feedback === 'incorrect' ? 'border-red-500 text-red-400 animate-shake' :
                   'border-slate-800 focus:border-amber-500'
                 }`}
               />
