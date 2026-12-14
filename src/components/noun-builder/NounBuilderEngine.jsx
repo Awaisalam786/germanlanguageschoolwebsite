@@ -3,11 +3,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   ChevronRight, ChevronLeft, Eye, CheckCircle, XCircle, Lightbulb, Loader2,
-  Volume2, ImageOff, Trophy, RotateCcw, Sparkles, BookOpen, X
+  Volume2, ImageOff, Trophy, RotateCcw, Sparkles, BookOpen, X, Flame, Play, ArrowLeft
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 
 const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const SESSION_SIZES = [10, 20, 30];
 
 const ARTICLE_STYLES = {
   der: {
@@ -24,6 +25,15 @@ const ARTICLE_STYLES = {
   },
 };
 
+const shuffle = (arr) => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 const NounBuilderEngine = () => {
   const [levelFilter, setLevelFilter] = useState('All');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -33,8 +43,14 @@ const NounBuilderEngine = () => {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // When set, only these noun IDs are shown (used by "Practice the tricky ones")
-  const [practiceOnlyIds, setPracticeOnlyIds] = useState(null);
+  // --- Session setup state ---
+  const [sessionStarted, setSessionStarted] = useState(false);
+  const [sessionSize, setSessionSize] = useState(20);
+  const [sessionNouns, setSessionNouns] = useState([]);
+
+  // --- Streak tracking ---
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
 
   // Results tracking (in-memory for the session, eventually goes to db)
   const [results, setResults] = useState({});
@@ -52,13 +68,7 @@ const NounBuilderEngine = () => {
       .order('created_at', { ascending: false });
 
     if (!error && data) {
-      // Shuffle so the deck doesn't feel identical on every visit
-      const shuffled = [...data];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-      setNouns(shuffled);
+      setNouns(shuffle(data));
     }
     setLoading(false);
   };
@@ -68,26 +78,36 @@ const NounBuilderEngine = () => {
     return CEFR_ORDER.filter(lvl => present.has(lvl));
   }, [nouns]);
 
-  const filteredNouns = useMemo(() => {
-    let list = nouns;
-    if (levelFilter !== 'All') list = list.filter(n => n.cefr_level === levelFilter);
-    if (practiceOnlyIds) list = list.filter(n => practiceOnlyIds.includes(n.id));
-    return list;
-  }, [levelFilter, nouns, practiceOnlyIds]);
+  // The pool of nouns matching the setup screen's level filter (before a
+  // session is started / sliced down to a session size).
+  const poolNouns = useMemo(() => {
+    if (levelFilter === 'All') return nouns;
+    return nouns.filter(n => n.cefr_level === levelFilter);
+  }, [levelFilter, nouns]);
+
+  // Keep the selected session length valid whenever the level filter changes
+  // (e.g. switching to a level with fewer than 10 nouns shouldn't leave "20"
+  // silently selected with no matching button).
+  useEffect(() => {
+    const validSizes = SESSION_SIZES.filter(size => size < poolNouns.length);
+    if (sessionSize !== 'all' && !validSizes.includes(sessionSize)) {
+      setSessionSize(validSizes.length > 0 ? validSizes[validSizes.length - 1] : 'all');
+    }
+  }, [poolNouns.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sessionStats = useMemo(() => {
     let known = 0, needsPractice = 0;
-    filteredNouns.forEach(n => {
+    sessionNouns.forEach(n => {
       if (results[n.id] === 'known') known += 1;
       else if (results[n.id] === 'needs_practice') needsPractice += 1;
     });
     return { known, needsPractice };
-  }, [filteredNouns, results]);
+  }, [sessionNouns, results]);
 
-  const currentNoun = filteredNouns[currentIndex];
-  const isComplete = filteredNouns.length > 0 && currentIndex >= filteredNouns.length;
-  const progress = filteredNouns.length > 0
-    ? (Math.min(currentIndex + 1, filteredNouns.length) / filteredNouns.length) * 100
+  const currentNoun = sessionNouns[currentIndex];
+  const isComplete = sessionNouns.length > 0 && currentIndex >= sessionNouns.length;
+  const progress = sessionNouns.length > 0
+    ? (Math.min(currentIndex, sessionNouns.length) / sessionNouns.length) * 100
     : 0;
 
   const getArticleStyle = (article) => ARTICLE_STYLES[article?.toLowerCase()] || {
@@ -97,19 +117,31 @@ const NounBuilderEngine = () => {
 
   const handleFilterClick = (lvl) => {
     setLevelFilter(lvl);
-    setCurrentIndex(0);
-    setShowDetails(false);
-    setPracticeOnlyIds(null);
   };
 
-  const handleClearPracticeOnly = () => {
-    setPracticeOnlyIds(null);
+  // --- Start a brand-new session from the setup screen ---
+  const handleStartSession = () => {
+    const pool = shuffle(poolNouns);
+    const selected = sessionSize === 'all' ? pool : pool.slice(0, sessionSize);
+    setSessionNouns(selected);
+    setSessionStarted(true);
+    setCurrentIndex(0);
+    setShowDetails(false);
+    setResults({});
+    setStreak(0);
+    setBestStreak(0);
+  };
+
+  // --- Quit back to the setup screen ---
+  const handleBackToSetup = () => {
+    setSessionStarted(false);
+    setSessionNouns([]);
     setCurrentIndex(0);
     setShowDetails(false);
   };
 
   const handleNext = () => {
-    if (currentIndex < filteredNouns.length - 1) {
+    if (currentIndex < sessionNouns.length - 1) {
       setCurrentIndex(prev => prev + 1);
       setShowDetails(false);
     }
@@ -124,6 +156,15 @@ const NounBuilderEngine = () => {
 
   const handleRecordResult = (status) => {
     setResults(prev => ({ ...prev, [currentNoun.id]: status }));
+    if (status === 'known') {
+      setStreak(prev => {
+        const next = prev + 1;
+        setBestStreak(best => Math.max(best, next));
+        return next;
+      });
+    } else {
+      setStreak(0);
+    }
     setCurrentIndex(prev => prev + 1);
     setShowDetails(false);
   };
@@ -131,19 +172,22 @@ const NounBuilderEngine = () => {
   const handleRestart = () => {
     setCurrentIndex(0);
     setShowDetails(false);
-    setResults(prev => {
-      const next = { ...prev };
-      filteredNouns.forEach(n => delete next[n.id]);
-      return next;
-    });
+    setResults({});
+    setStreak(0);
+    setBestStreak(0);
   };
 
+  // --- "Practice the tricky ones" starts a focused follow-up session made
+  // only of the words marked Needs Practice, without leaving session mode. ---
   const handlePracticeWeak = () => {
-    const weakIds = filteredNouns.filter(n => results[n.id] === 'needs_practice').map(n => n.id);
-    if (weakIds.length === 0) return;
-    setPracticeOnlyIds(weakIds);
+    const weak = sessionNouns.filter(n => results[n.id] === 'needs_practice');
+    if (weak.length === 0) return;
+    setSessionNouns(shuffle(weak));
     setCurrentIndex(0);
     setShowDetails(false);
+    setResults({});
+    setStreak(0);
+    setBestStreak(0);
   };
 
   const playPronunciation = () => {
@@ -165,13 +209,14 @@ const NounBuilderEngine = () => {
 
   // Keyboard shortcuts: Space reveals the answer, arrows browse cards
   useEffect(() => {
+    if (!sessionStarted) return;
     const onKeyDown = (e) => {
       if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || isComplete) return;
       if (e.code === 'Space') {
         e.preventDefault();
         setShowDetails(prev => !prev);
       } else if (e.key === 'ArrowRight') {
-        setCurrentIndex(prev => (prev < filteredNouns.length - 1 ? prev + 1 : prev));
+        setCurrentIndex(prev => (prev < sessionNouns.length - 1 ? prev + 1 : prev));
         setShowDetails(false);
       } else if (e.key === 'ArrowLeft') {
         setCurrentIndex(prev => (prev > 0 ? prev - 1 : prev));
@@ -180,7 +225,7 @@ const NounBuilderEngine = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [filteredNouns.length, isComplete]);
+  }, [sessionStarted, sessionNouns.length, isComplete]);
 
   // The deck loads on the client, so the server-rendered HTML is the loading
   // state. Keep the page's single H1 present in every state (visually hidden
@@ -211,54 +256,92 @@ const NounBuilderEngine = () => {
 
   const articleStyle = currentNoun ? getArticleStyle(currentNoun.article) : null;
 
-  return (
-    <div className="w-full max-w-2xl mx-auto p-4 flex flex-col min-h-screen pt-24 font-sans text-slate-100">
-
-      {/* Header & Controls */}
-      <div className="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6 shadow-xl">
-        <div className="absolute top-0 right-0 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-56 h-56 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
+  // ============================= SETUP SCREEN =============================
+  if (!sessionStarted) {
+    return (
+      <div className="w-full max-w-2xl mx-auto p-4 flex flex-col min-h-screen pt-24 font-sans text-slate-100">
+        <div className="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 mb-6 shadow-xl">
+          <div className="absolute top-0 right-0 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-56 h-56 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none" />
+          <div className="relative z-10">
             <h1 className="text-2xl font-extrabold tracking-tight text-white">{pageHeading}</h1>
             <p className="text-sm text-slate-400 mt-1">Master German nouns and their articles &mdash; der, die, das.</p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap bg-slate-950/60 rounded-xl p-1 border border-slate-800 gap-1">
-            {['All', ...availableLevels].map(lvl => (
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
+          {/* Level selection */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">CEFR Level</label>
+            <div className="flex flex-wrap gap-2">
+              {['All', ...availableLevels].map(lvl => (
+                <button
+                  key={lvl}
+                  onClick={() => handleFilterClick(lvl)}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+                    levelFilter === lvl
+                      ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600'
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Session length */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Session Length</label>
+            <div className="grid grid-cols-4 gap-3">
+              {SESSION_SIZES.filter(size => size < poolNouns.length).map(size => (
+                <button
+                  key={size}
+                  onClick={() => setSessionSize(size)}
+                  className={`py-3 rounded-xl border text-sm font-bold transition-all ${
+                    sessionSize === size
+                      ? 'bg-amber-500 text-slate-900 border-amber-500'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+                  }`}
+                >
+                  {size}
+                </button>
+              ))}
               <button
-                key={lvl}
-                onClick={() => handleFilterClick(lvl)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  levelFilter === lvl
-                    ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                onClick={() => setSessionSize('all')}
+                className={`py-3 rounded-xl border text-sm font-bold transition-all ${
+                  sessionSize === 'all'
+                    ? 'bg-amber-500 text-slate-900 border-amber-500'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
                 }`}
               >
-                {lvl}
+                All ({poolNouns.length})
               </button>
-            ))}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">
+              {poolNouns.length === 0
+                ? `No nouns found for ${levelFilter}.`
+                : `${sessionSize === 'all' ? poolNouns.length : Math.min(sessionSize, poolNouns.length)} noun${(sessionSize === 'all' ? poolNouns.length : sessionSize) !== 1 ? 's' : ''} in this session, picked at random from ${poolNouns.length} available.`}
+            </p>
           </div>
-        </div>
-      </div>
 
-      {practiceOnlyIds && (
-        <div className="flex items-center justify-between gap-3 mb-4 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-sm">
-          <span className="flex items-center gap-2 text-amber-300 font-medium">
-            <Sparkles className="w-4 h-4" /> Practicing your tricky words only
-          </span>
-          <button onClick={handleClearPracticeOnly} className="text-amber-300/70 hover:text-amber-200 transition" title="Back to full deck">
-            <X className="w-4 h-4" />
+          <button
+            onClick={handleStartSession}
+            disabled={poolNouns.length === 0}
+            className="flex items-center justify-center gap-2 py-4 px-6 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold rounded-xl transition shadow-lg hover:shadow-amber-500/20"
+          >
+            <Play className="w-5 h-5" /> Start Session
           </button>
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {filteredNouns.length === 0 ? (
-        <div className="flex flex-col items-center justify-center min-h-[40vh] text-center px-4">
-          <p className="text-slate-400">No nouns found for {levelFilter}. Ask your admin to add some!</p>
-        </div>
-      ) : isComplete ? (
+  // ============================ SESSION RUNNER =============================
+  return (
+    <div className="w-full max-w-2xl mx-auto p-4 flex flex-col min-h-screen pt-24 font-sans text-slate-100">
+
+      {isComplete ? (
         <div className="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 text-center shadow-2xl animate-scale-in">
           <div className="absolute top-0 right-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none" />
@@ -267,20 +350,26 @@ const NounBuilderEngine = () => {
             <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
               <Trophy className="w-8 h-8 text-amber-400" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">Deck Complete!</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">Session Complete!</h2>
             <p className="text-slate-400 mb-8">
-              You went through all {filteredNouns.length} noun{filteredNouns.length !== 1 ? 's' : ''}
+              You went through all {sessionNouns.length} noun{sessionNouns.length !== 1 ? 's' : ''}
               {levelFilter !== 'All' ? ` in ${levelFilter}` : ''}.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
-              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5">
-                <p className="text-3xl font-black text-emerald-400">{sessionStats.known}</p>
-                <p className="text-xs font-semibold text-emerald-400/70 uppercase mt-1 tracking-wide">I Know It</p>
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto mb-8">
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-black text-emerald-400">{sessionStats.known}</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-emerald-400/70 uppercase mt-1 tracking-wide">Known</p>
               </div>
-              <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-5">
-                <p className="text-3xl font-black text-red-400">{sessionStats.needsPractice}</p>
-                <p className="text-xs font-semibold text-red-400/70 uppercase mt-1 tracking-wide">Needs Practice</p>
+              <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-4 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-black text-red-400">{sessionStats.needsPractice}</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-red-400/70 uppercase mt-1 tracking-wide">Tricky</p>
+              </div>
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 sm:p-5">
+                <p className="text-2xl sm:text-3xl font-black text-amber-400 flex items-center justify-center gap-1">
+                  <Flame className="w-5 h-5 sm:w-6 sm:h-6" /> {bestStreak}
+                </p>
+                <p className="text-[11px] sm:text-xs font-semibold text-amber-400/70 uppercase mt-1 tracking-wide">Best Streak</p>
               </div>
             </div>
 
@@ -297,29 +386,55 @@ const NounBuilderEngine = () => {
                 onClick={handleRestart}
                 className="flex items-center gap-2 py-3 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl transition"
               >
-                <RotateCcw className="w-4 h-4" /> Restart Deck
+                <RotateCcw className="w-4 h-4" /> Redo This Session
+              </button>
+              <button
+                onClick={handleBackToSetup}
+                className="flex items-center gap-2 py-3 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl transition"
+              >
+                <ArrowLeft className="w-4 h-4" /> New Session
               </button>
             </div>
           </div>
         </div>
       ) : (
         <>
-          {/* Progress */}
-          <div className="mb-6">
-            <div className="flex justify-between text-xs font-semibold text-slate-400 mb-2">
-              <span>Noun {currentIndex + 1} of {filteredNouns.length}</span>
-              <span className="flex items-center gap-3">
-                {sessionStats.known > 0 && <span className="text-emerald-400">{sessionStats.known} known</span>}
-                {sessionStats.needsPractice > 0 && <span className="text-red-400">{sessionStats.needsPractice} tricky</span>}
-                <span className="text-amber-500">{currentNoun.cefr_level}</span>
-              </span>
+          {/* Session header: quit + position + streak + known */}
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={handleBackToSetup}
+              className="text-xs text-slate-400 hover:text-white px-3 py-1.5 bg-slate-900 rounded-lg border border-slate-800 transition"
+            >
+              Quit
+            </button>
+            <div className="text-sm font-bold text-slate-300">
+              Noun {currentIndex + 1} of {sessionNouns.length}
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div className="flex items-center gap-2">
+              <div className={`flex items-center gap-1 text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors ${
+                streak > 0
+                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                  : 'bg-slate-800 text-slate-500 border-slate-700'
+              }`}>
+                <Flame className={`w-3.5 h-3.5 ${streak > 0 ? 'animate-pulse' : ''}`} /> {streak}
+              </div>
+              <div className="text-xs font-mono bg-emerald-500/10 text-emerald-400 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                Known: {sessionStats.known}
+              </div>
+            </div>
+          </div>
+
+          {/* Progress */}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 h-2 rounded-full transition-all duration-300 ease-out"
+                className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(245,158,11,0.5)]"
                 style={{ width: `${progress}%` }}
               />
             </div>
+            <span className="text-[11px] font-mono text-slate-500 shrink-0">
+              {Math.round(progress)}%
+            </span>
           </div>
 
           {/* Main Flashcard */}
@@ -444,7 +559,7 @@ const NounBuilderEngine = () => {
             </div>
             <button
               onClick={handleNext}
-              disabled={currentIndex === filteredNouns.length - 1}
+              disabled={currentIndex === sessionNouns.length - 1}
               className="p-3 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition"
             >
               <ChevronRight className="w-6 h-6" />
