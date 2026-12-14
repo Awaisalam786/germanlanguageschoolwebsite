@@ -1,0 +1,1513 @@
+From 7f3333d4fd9ef99fba8c4f2ca5fbed72bf84d258 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Sep 2026 16:19:31 +0500
+Subject: [PATCH 1/3] feat: complete remaining SEO AEO GEO improvements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add ÖSD exam preparation and German language requirements guides
+  (FAQ + breadcrumb schema, sources, sitemap and llms.txt entries)
+- Correct Germany language-requirement claims in course/exam content
+- Add answer-first short answers to course, syllabus, practice-test
+  and how-it-works pages
+- Strengthen internal links (exam hubs, blog, course FAQs, B1 guide link)
+- Improve Karachi/online-only wording on the homepage FAQ
+- Normalise &nbsp; in blog content so paragraphs wrap on mobile
+- Tighten meta descriptions
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01V5igHLLjwd2WDHgJ62BBjG
+---
+ app/blog/[slug]/page.jsx                      |   4 +-
+ app/german-a1-syllabus/page.jsx               |   4 +
+ .../page.jsx                                  | 241 ++++++++++++++++++
+ app/goethe-exam-preparation/page.jsx          |  16 +-
+ app/osd-exam-preparation/page.jsx             | 207 +++++++++++++++
+ app/practice-tests/noun-builder/page.jsx      |  31 ++-
+ app/practice-tests/page.jsx                   |  45 +++-
+ app/resources/page.jsx                        |   8 +
+ app/sitemap.js                                |   2 +
+ app/telc-exam-preparation/page.jsx            |  20 +-
+ app/testdaf-preparation/page.jsx              |   8 +
+ public/llms.txt                               |   4 +
+ src/components/CourseLevelPage.jsx            |  23 ++
+ src/components/PracticeTestLevelPage.jsx      |   2 +-
+ src/lib/blogContent.js                        |  16 ++
+ src/lib/seoLevelData.js                       |  24 +-
+ src/views/BlogPost.jsx                        |  14 +
+ src/views/Courses.jsx                         |   6 +
+ src/views/Home.jsx                            |   8 +-
+ src/views/HowOnlineWorks.jsx                  |   3 +
+ 20 files changed, 658 insertions(+), 28 deletions(-)
+ create mode 100644 app/german-language-requirements-germany/page.jsx
+ create mode 100644 app/osd-exam-preparation/page.jsx
+
+diff --git a/app/blog/[slug]/page.jsx b/app/blog/[slug]/page.jsx
+index d9b0f0f..6b3b215 100644
+--- a/app/blog/[slug]/page.jsx
++++ b/app/blog/[slug]/page.jsx
+@@ -2,7 +2,7 @@ import { supabase } from '../../../src/lib/supabaseClient';
+ import BlogPostClient from '../../../src/views/BlogPost';
+ import SchemaMarkup from '../../../src/components/SchemaMarkup';
+ import { notFound } from 'next/navigation';
+-import { normalizeBlogContentHeadings } from '../../../src/lib/blogContent';
++import { normalizeBlogContent } from '../../../src/lib/blogContent';
+ import { DEFAULT_OG_IMAGE, ORGANIZATION_REF, SITE_NAME } from '../../../src/lib/seo';
+ 
+ export const revalidate = 60; // Revalidate cache every 60 seconds
+@@ -123,7 +123,7 @@ export default async function BlogPostPage({ params }) {
+       <SchemaMarkup schema={breadcrumbSchema} />
+       <SchemaMarkup schema={articleSchema} />
+       <BlogPostClient
+-        post={{ ...post, content: normalizeBlogContentHeadings(post.content) }}
++        post={{ ...post, content: normalizeBlogContent(post.content) }}
+         relatedPosts={relatedPosts}
+       />
+     </>
+diff --git a/app/german-a1-syllabus/page.jsx b/app/german-a1-syllabus/page.jsx
+index 443d67e..c92ba9b 100644
+--- a/app/german-a1-syllabus/page.jsx
++++ b/app/german-a1-syllabus/page.jsx
+@@ -287,6 +287,10 @@ export default function GermanA1SyllabusPage() {
+             <Compass className="w-7 h-7 text-amber-400" />
+             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">What Is German A1?</h2>
+           </div>
++
++          <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
++            <strong className="text-white">Short answer:</strong> At German A1 you learn to introduce yourself, ask and answer simple personal questions, use numbers, times and dates, and handle everyday situations such as shopping and asking for directions. Grammar covers present-tense verbs, articles (der, die, das), basic word order and simple questions. A1 is tested by the Goethe-Zertifikat A1 and telc Deutsch A1 in reading, listening, writing and speaking.
++          </p>
+           
+           <div className="grid md:grid-cols-2 gap-8 text-slate-300 text-sm sm:text-base leading-relaxed">
+             <div className="space-y-4">
+diff --git a/app/german-language-requirements-germany/page.jsx b/app/german-language-requirements-germany/page.jsx
+new file mode 100644
+index 0000000..18b0144
+--- /dev/null
++++ b/app/german-language-requirements-germany/page.jsx
+@@ -0,0 +1,241 @@
++import React from 'react';
++import Link from 'next/link';
++import { ArrowRight, AlertCircle, HelpCircle, ExternalLink } from 'lucide-react';
++import SchemaMarkup from '../../src/components/SchemaMarkup';
++import { withPageOpenGraph } from '../../src/lib/seo';
++
++// Requirements on this page follow official German government sources
++// (Make it in Germany overview "Required German language skills depending on
++// the type of visa", as of January 2026, plus the pages listed in SOURCES).
++// Rules change: re-check the sources and update LAST_REVIEWED when editing.
++const LAST_REVIEWED = '28 September 2026';
++
++export const metadata = withPageOpenGraph({
++  title: {
++    absolute: 'German Language Requirements for Germany | German Learning School',
++  },
++  description: 'The German level needed for the Opportunity Card, Ausbildung, work, study, family reunion and doctors, from official sources, explained for Pakistani applicants.',
++  alternates: {
++    canonical: '/german-language-requirements-germany',
++  },
++});
++
++const requirementRows = [
++  { route: 'Opportunity Card (Chancenkarte), points system', level: 'At least A1 German or B2 English', link: '/courses/german-a1', linkText: 'A1 course' },
++  { route: 'Vocational training (Ausbildung) visa', level: 'Normally at least B1 German', link: '/courses/german-b1', linkText: 'B1 course' },
++  { route: 'Visa to look for a vocational training place', level: 'At least B1 German', link: '/courses/german-b1', linkText: 'B1 course' },
++  { route: 'Visa for recognition of foreign qualifications / recognition partnership', level: 'At least A2 German', link: '/courses/german-a2', linkText: 'A2 course' },
++  { route: 'Work visa for qualified professionals and EU Blue Card', level: 'No legal German requirement (employers may expect German)', link: '/courses', linkText: 'All courses' },
++  { route: 'Work visa for professionally experienced workers', level: 'No legal German requirement', link: '/courses', linkText: 'All courses' },
++  { route: 'Student visa', level: 'The language requirement of your study programme; for some programmes B2 German', link: '/testdaf-preparation', linkText: 'TestDaF preparation' },
++];
++
++const faqs = [
++  {
++    q: 'What German level do I need to move to Germany?',
++    a: 'It depends on your route. According to Make it in Germany (as of January 2026), the points-based Opportunity Card needs at least A1 German or B2 English, the vocational training (Ausbildung) visa normally needs B1, the recognition visa needs A2, and the work visa for qualified professionals and the EU Blue Card have no legal German requirement.',
++  },
++  {
++    q: 'Is B1 German required for Ausbildung?',
++    a: 'Yes, normally. Make it in Germany states that for the vocational training visa you will normally need German at level B1. The visa to look for a training place also requires at least B1. Your training company may expect more.',
++  },
++  {
++    q: 'How many Opportunity Card points does German give?',
++    a: 'Under the points system, German at A2 earns one point, B1 earns two points, and B2 or above earns three points. A1 German (or B2 English) is the minimum requirement and earns no points. Language certificates are generally accepted only if the exam was taken within the last year.',
++  },
++  {
++    q: 'Does my spouse need German to join me in Germany?',
++    a: 'In many family-reunion cases the spouse must show basic German (A1) before arrival. Make it in Germany states that no German proof is required for family members joining a skilled worker with a valid residence title. Check the rules for your case with the German mission.',
++  },
++  {
++    q: 'What German level do doctors need for Approbation?',
++    a: 'In most federal states, doctors need general German at B2 level plus a medical language exam (Fachsprachprüfung) oriented to C1. For example, the Berlin Medical Association describes a three-part exam: a simulated patient interview, written documentation and a conversation with a doctor. Accepted certificates and procedures differ by state.',
++  },
++  {
++    q: 'Which German certificates are accepted?',
++    a: 'Common certificates include the Goethe-Zertifikat, telc Deutsch, ÖSD, TestDaF and DSH. The institution that asks for proof (German mission, university, employer or recognition authority) decides which it accepts, so confirm before booking an exam.',
++  },
++];
++
++const sources = [
++  { label: 'Make it in Germany – Required German language skills depending on the type of visa (PDF, as of January 2026)', href: 'https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/3_Visum_u_Aufenthalt/Visagrafik_EN/Visum_erforderliche_Deutschkenntnisse_EN.pdf' },
++  { label: 'Make it in Germany – Opportunity Card (job search)', href: 'https://www.make-it-in-germany.com/en/visa-residence/opportunity-card/job-search' },
++  { label: 'Make it in Germany – Visa for vocational training', href: 'https://www.make-it-in-germany.com/en/visa-residence/types/training' },
++  { label: 'Make it in Germany – Spouses joining non-EU citizens', href: 'https://www.make-it-in-germany.com/en/visa-residence/family-reunification/spouses-joining-citizens-non-eu' },
++  { label: 'Federal Foreign Office – German language skills for spouses (FAQ)', href: 'https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/01a-deutschkenntnisse/606682' },
++  { label: 'Ärztekammer Berlin – Fachsprachprüfung', href: 'https://www.aekb.de/aerzt-innen/aus-dem-ausland-ins-ausland/fachsprachpruefung' },
++  { label: 'Anerkennung in Deutschland – Recognition Finder', href: 'https://www.anerkennung-in-deutschland.de/en/interest/finder/' },
++];
++
++export default function GermanLanguageRequirementsGermany() {
++  const breadcrumbSchema = {
++    '@context': 'https://schema.org',
++    '@type': 'BreadcrumbList',
++    itemListElement: [
++      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://germanlearningschool.com/' },
++      { '@type': 'ListItem', position: 2, name: 'German Language Requirements for Germany', item: 'https://germanlearningschool.com/german-language-requirements-germany' },
++    ],
++  };
++
++  const faqSchema = {
++    '@context': 'https://schema.org',
++    '@type': 'FAQPage',
++    mainEntity: faqs.map((faq) => ({
++      '@type': 'Question',
++      name: faq.q,
++      acceptedAnswer: { '@type': 'Answer', text: faq.a },
++    })),
++  };
++
++  return (
++    <>
++      <SchemaMarkup schema={breadcrumbSchema} />
++      <SchemaMarkup schema={faqSchema} />
++
++      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
++        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-400">
++          <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
++          <span>&rsaquo;</span>
++          <span className="text-slate-200 font-medium">German Language Requirements</span>
++        </nav>
++
++        <header className="rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 p-8 sm:p-12 shadow-2xl space-y-6">
++          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-extrabold border border-emerald-500/30">
++            Last reviewed: {LAST_REVIEWED}
++          </span>
++          <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
++            German Language Requirements for Germany
++          </h1>
++          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
++            Which German level you need for the Opportunity Card, Ausbildung, work, study, family reunion and medical careers, based on official German government sources and explained for applicants from Pakistan.
++          </p>
++          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-xs sm:text-sm text-amber-200/90 leading-relaxed flex items-start gap-3">
++            <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
++            <div>
++              <strong>Important:</strong> This is general guidance, not legal or immigration advice. Requirements change and individual cases differ. Always confirm with the German mission in Pakistan, your university, employer or recognition authority before applying.
++            </div>
++          </div>
++        </header>
++
++        <section className="bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-4 shadow-xl">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">What German Level Do You Need for Germany?</h2>
++          <p className="text-slate-200 leading-relaxed text-sm sm:text-base">
++            <strong className="text-white">Short answer:</strong> It depends on why you are going. The points-based Opportunity Card needs at least A1 German (or B2 English), vocational training (Ausbildung) normally needs B1, and the recognition visa needs A2. The work visa for qualified professionals and the EU Blue Card have no legal German requirement, while doctors usually need B2 plus a C1-level medical language exam.
++          </p>
++          <div className="overflow-x-auto rounded-2xl border border-slate-800">
++            <table className="w-full text-left text-xs sm:text-sm">
++              <thead className="bg-slate-950 text-amber-400">
++                <tr>
++                  <th className="p-3 font-bold">Visa or route</th>
++                  <th className="p-3 font-bold">German requirement</th>
++                  <th className="p-3 font-bold">Where to start</th>
++                </tr>
++              </thead>
++              <tbody className="divide-y divide-slate-800 text-slate-300">
++                {requirementRows.map((row) => (
++                  <tr key={row.route}>
++                    <td className="p-3 font-semibold text-white">{row.route}</td>
++                    <td className="p-3">{row.level}</td>
++                    <td className="p-3"><Link href={row.link} className="text-amber-400 hover:underline">{row.linkText}</Link></td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++          <p className="text-xs text-slate-400">Source: Make it in Germany, &quot;Required German language skills depending on the type of visa&quot;, as of January 2026. Extra language requirements can apply during recognition or at the German mission.</p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Opportunity Card (Chancenkarte) Language Points</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            If you apply under the points system, you need at least A1 German or B2 English. German then earns extra points: one point at A2, two at B1 and three at B2 or above. English at C1 or above (or as a native language) earns one additional point. Language certificates are generally accepted only if the exam was taken within the last year. If your qualification is already fully recognised in Germany, you do not need to prove German for the Opportunity Card.
++          </p>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            Start with our <Link href="/courses/german-a1" className="text-amber-400 hover:underline">German A1 course</Link>, then move to <Link href="/courses/german-a2" className="text-amber-400 hover:underline">A2</Link> and <Link href="/courses/german-b1" className="text-amber-400 hover:underline">B1</Link> to add points.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">German for Ausbildung (Vocational Training)</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            For the vocational training visa you will normally need German at B1 level, and the visa to look for a training place also requires at least B1. Training companies and vocational schools teach in German, so many expect a solid B1 or higher. Our <Link href="/courses/german-b1" className="text-amber-400 hover:underline">German B1 course</Link> and <Link href="/practice-tests/german-b1" className="text-amber-400 hover:underline">B1 practice test</Link> are the usual next steps for Ausbildung applicants.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Work Visas and the EU Blue Card</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            The work visa for qualified professionals, the EU Blue Card and the visa for professionally experienced workers have no legal German language requirement. In practice many employers still expect German, often B1 or B2, and German helps with daily life and permanent residence later. If your qualification must be recognised, the recognition visa requires at least A2. Read more in our guide <Link href="/blog/what-german-level-do-you-need-for-a-germany-work-visa-a1-to-c1-explained" className="text-amber-400 hover:underline">What German level do you need for a Germany work visa?</Link>
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">German for Studying in Germany</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            For a student visa, the language requirement is set by your study programme. Make it in Germany notes that programmes which require German usually ask for about B2. Many degrees taught in German ask for proof such as TestDaF (TDN 4) or DSH-2, so check your programme&apos;s admission page. English-taught programmes may not require German at all. See our <Link href="/testdaf-preparation" className="text-amber-400 hover:underline">TestDaF preparation</Link> page and <Link href="/courses/german-b2" className="text-amber-400 hover:underline">German B2 course</Link>, and our <Link href="/blog/documents-required-for-a-germany-student-work-visa-from-pakistan-complete-checklist" className="text-amber-400 hover:underline">visa documents checklist</Link>.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Family Reunion (Spouse Visa)</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            In many family-reunion cases, the spouse must show basic German (A1) before arriving in Germany, according to the Federal Foreign Office. Make it in Germany states that family members joining a skilled worker with a valid residence title do not need to prove German. Confirm your exact case with the German mission. If you need A1, our <Link href="/courses/german-a1" className="text-amber-400 hover:underline">A1 course</Link> and <Link href="/german-a1-syllabus" className="text-amber-400 hover:underline">A1 syllabus guide</Link> cover what the exam tests.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">German for Doctors and Nurses</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            Doctors applying for Approbation usually need general German at B2 level plus a medical language exam (Fachsprachprüfung) oriented to C1. The Berlin Medical Association, for example, describes three 20-minute parts: a simulated patient interview, written documentation of that interview, and a conversation with a doctor. Nurses need the German level set by the federal state; for example, the Recognition Finder lists B2 plus a specialist language exam for general nurses in Brandenburg. Some states accept telc Deutsch B2·C1 Medizin, so check your state&apos;s authority. Read our <Link href="/blog/telc-b2-medizin-the-medical-german-exam-pakistani-doctors-and-nurses-need-for-germany" className="text-amber-400 hover:underline">telc B2 Medizin guide</Link> and see the <Link href="/courses/german-b2" className="text-amber-400 hover:underline">German B2 course</Link>.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">How to Plan Your German from Pakistan</h2>
++          <ol className="space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed list-decimal pl-5">
++            <li><strong className="text-white">Choose your route</strong> and confirm its language requirement with the official source.</li>
++            <li><strong className="text-white">Estimate your timeline.</strong> Our <Link href="/blog/how-long-does-it-take-to-learn-german-from-a1-to-b2-a-realistic-timeline" className="text-amber-400 hover:underline">A1 to B2 timeline guide</Link> explains how long each level usually takes.</li>
++            <li><strong className="text-white">Learn level by level</strong> in our live online <Link href="/courses" className="text-amber-400 hover:underline">A1–B2 German courses</Link>, and check your progress with the <Link href="/practice-tests" className="text-amber-400 hover:underline">free practice tests</Link>.</li>
++            <li><strong className="text-white">Pick an accepted exam</strong>: <Link href="/goethe-exam-preparation" className="text-amber-400 hover:underline">Goethe</Link>, <Link href="/telc-exam-preparation" className="text-amber-400 hover:underline">telc</Link>, <Link href="/osd-exam-preparation" className="text-amber-400 hover:underline">ÖSD</Link> or <Link href="/testdaf-preparation" className="text-amber-400 hover:underline">TestDaF</Link>, and book your exam date early.</li>
++          </ol>
++          <Link href="/courses" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-extrabold text-sm rounded-xl">
++            <span>See German Courses &amp; Fees</span>
++            <ArrowRight className="w-4 h-4" />
++          </Link>
++        </section>
++
++        <section className="space-y-6">
++          <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
++            <HelpCircle className="w-4 h-4" />
++            <span>Got Questions?</span>
++          </div>
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
++          <div className="space-y-4">
++            {faqs.map((faq) => (
++              <div key={faq.q} className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2 shadow-md">
++                <h3 className="text-base sm:text-lg font-bold text-white flex items-start gap-2">
++                  <span className="text-amber-400 font-extrabold">Q:</span>
++                  <span>{faq.q}</span>
++                </h3>
++                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-5">{faq.a}</p>
++              </div>
++            ))}
++          </div>
++        </section>
++
++        <section className="border-t border-slate-800 pt-6 space-y-2 text-xs text-slate-400">
++          <p>Last reviewed: {LAST_REVIEWED}. Official sources:</p>
++          <ul className="space-y-1">
++            {sources.map((s) => (
++              <li key={s.href}>
++                <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-amber-400">
++                  {s.label} <ExternalLink className="w-3 h-3" />
++                </a>
++              </li>
++            ))}
++          </ul>
++        </section>
++      </div>
++    </>
++  );
++}
+diff --git a/app/goethe-exam-preparation/page.jsx b/app/goethe-exam-preparation/page.jsx
+index 38b1b29..f4c5e47 100644
+--- a/app/goethe-exam-preparation/page.jsx
++++ b/app/goethe-exam-preparation/page.jsx
+@@ -194,28 +194,28 @@ export default function GoetheExamPreparation() {
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR A1 • Beginner</span>
+                   <h3 className="text-lg font-bold text-white">Goethe-Zertifikat A1 (Start Deutsch 1)</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Required for the German Spouse / Family Reunion Visa (Ehegattennachzug) and Au Pair applications. Demonstrates basic everyday communication aligned with the <Link href="/german-a1-syllabus" className="text-amber-400 hover:underline">German A1 syllabus</Link>.
++                    Commonly used as proof of basic German for the spouse visa in many family-reunion cases (Ehegattennachzug), and the minimum German level for the points-based Opportunity Card. Demonstrates basic everyday communication aligned with the <Link href="/german-a1-syllabus" className="text-amber-400 hover:underline">German A1 syllabus</Link>.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR A2 • Elementary</span>
+                   <h3 className="text-lg font-bold text-white">Goethe-Zertifikat A2</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Awards +1 point under the German Opportunity Card (Chancenkarte) system and verifies ability to handle routine social and workplace interactions.
++                    Earns one point under the German Opportunity Card (Chancenkarte) points system and verifies ability to handle routine social and workplace interactions.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR B1 • Intermediate</span>
+                   <h3 className="text-lg font-bold text-white">Goethe-Zertifikat B1</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    The essential milestone for German vocational training (Ausbildung), Studienkolleg entrance, job seeker visas, and permanent residency.
++                    The level normally required for the German vocational training (Ausbildung) visa, commonly asked for by Studienkollegs, and worth two Opportunity Card points.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR B2 • Upper Intermediate</span>
+                   <h3 className="text-lg font-bold text-white">Goethe-Zertifikat B2</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Required for university degree admission in Germany and mandatory for foreign healthcare professionals (doctors and nurses) pursuing licensing.
++                    A common target for university applicants and healthcare professionals. Doctors usually need B2 general German plus a separate medical language exam; many German-taught degrees ask for C1-level proof.
+                   </p>
+                 </div>
+               </div>
+@@ -453,6 +453,14 @@ export default function GoetheExamPreparation() {
+                   <span>TestDaF Preparation in Pakistan</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+                 </Link>
++                <Link href="/osd-exam-preparation" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>ÖSD Exam Preparation</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
++                <Link href="/german-language-requirements-germany" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>German Language Requirements for Germany</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
+                 <Link href="/practice-tests" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
+                   <span>Free German Practice Tests</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+diff --git a/app/osd-exam-preparation/page.jsx b/app/osd-exam-preparation/page.jsx
+new file mode 100644
+index 0000000..69ad7b0
+--- /dev/null
++++ b/app/osd-exam-preparation/page.jsx
+@@ -0,0 +1,207 @@
++import React from 'react';
++import Link from 'next/link';
++import { ArrowRight, BookOpen, AlertCircle, HelpCircle, ExternalLink } from 'lucide-react';
++import SchemaMarkup from '../../src/components/SchemaMarkup';
++import { withPageOpenGraph } from '../../src/lib/seo';
++
++// Facts on this page come from the official ÖSD website (osd.at), checked on
++// the date in LAST_REVIEWED. Keep claims limited to what ÖSD publishes.
++const LAST_REVIEWED = '28 September 2026';
++
++export const metadata = withPageOpenGraph({
++  title: {
++    absolute: 'ÖSD Exam Preparation in Pakistan | German Learning School',
++  },
++  description: 'Prepare for ÖSD German exams (A1–B2) from Pakistan: exam levels, modules, how ÖSD compares with Goethe and telc, and live online German classes.',
++  alternates: {
++    canonical: '/osd-exam-preparation',
++  },
++});
++
++const osdLevels = [
++  { level: 'A1', name: 'ÖSD Zertifikat A1 (ZA1)', text: 'Two modules: a written exam (reading, listening, writing) and an oral exam (speaking). Aimed at learners aged 14 and over.', course: '/courses/german-a1' },
++  { level: 'A2', name: 'ÖSD Zertifikat A2 (ZA2)', text: 'Elementary German for familiar, routine situations. Builds on A1 and prepares you for B1.', course: '/courses/german-a2' },
++  { level: 'B1', name: 'ÖSD Zertifikat B1 (ZB1)', text: 'Four modules: reading, listening, writing and speaking. Developed jointly by ÖSD, the University of Fribourg and the Goethe-Institut, and also offered at Goethe exam centres as the Goethe-Zertifikat B1.', course: '/courses/german-b1' },
++  { level: 'B2', name: 'ÖSD Zertifikat B2 (ZB2)', text: 'Upper-intermediate German. ÖSD also offers a B2 version for nursing and medical professions (ZB2/PMB).', course: '/courses/german-b2' },
++];
++
++const osdFaqs = [
++  {
++    q: 'What is the ÖSD exam?',
++    a: 'ÖSD (Österreichisches Sprachdiplom Deutsch) is the Austrian system of German language exams. It offers certificates from A1 to C2 aligned with the Common European Framework of Reference for Languages (CEFR), through licensed exam centres in many countries.',
++  },
++  {
++    q: 'Can I take the ÖSD exam in Pakistan?',
++    a: 'ÖSD works through licensed exam centres. In March 2026 the ÖSD website reported a licensed ÖSD exam centre in Lahore offering the B1 and B2 exams (ZB1 and ZB2). Exam centres and dates change, so check the exam-centre search on osd.at before you plan your preparation.',
++  },
++  {
++    q: 'Can ÖSD modules be taken separately?',
++    a: 'Yes. According to ÖSD, the modules of exams such as the ZA1 and ZB1 can be taken and certified individually or together. If you pass all modules within one year at the same exam centre, you can receive a single certificate listing them.',
++  },
++  {
++    q: 'Is ÖSD accepted in Germany?',
++    a: 'ÖSD certificates are internationally recognised CEFR certificates, but acceptance is decided by the institution that asks for proof, such as a German mission, university or employer. Check which certificates they accept before you register for an exam.',
++  },
++  {
++    q: 'ÖSD, Goethe or telc: which should I choose?',
++    a: 'All three test the same CEFR levels. Choose the exam that the institution you are applying to accepts and that you can actually book in time. The ÖSD B1 exam (ZB1) was developed together with the Goethe-Institut and is also offered as the Goethe-Zertifikat B1.',
++  },
++  {
++    q: 'Is German Learning School an ÖSD exam centre?',
++    a: 'No. German Learning School is an independent preparation provider. We are not affiliated with ÖSD and do not run ÖSD exams. You register for the official exam directly with a licensed ÖSD exam centre.',
++  },
++];
++
++const sources = [
++  { label: 'ÖSD – overview of ÖSD exams', href: 'https://www.osd.at/en/exams/oesd-exams/' },
++  { label: 'ÖSD – Zertifikat A1 (ZA1)', href: 'https://www.osd.at/en/exams/oesd-exams/oesd-zertifikat-a1/' },
++  { label: 'ÖSD – Zertifikat B1 (ZB1)', href: 'https://www.osd.at/en/exams/oesd-exams/oesd-zertifikat-b1-zb1/' },
++  { label: 'ÖSD – German courses and ÖSD exams in Lahore (March 2026)', href: 'https://www.osd.at/en/blog/2026/03/24/german-language-center-lahore-german-courses-and-oesd-exams-in-pakistan/' },
++];
++
++export default function OsdExamPreparation() {
++  const breadcrumbSchema = {
++    '@context': 'https://schema.org',
++    '@type': 'BreadcrumbList',
++    itemListElement: [
++      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://germanlearningschool.com/' },
++      { '@type': 'ListItem', position: 2, name: 'ÖSD Exam Preparation', item: 'https://germanlearningschool.com/osd-exam-preparation' },
++    ],
++  };
++
++  const faqSchema = {
++    '@context': 'https://schema.org',
++    '@type': 'FAQPage',
++    mainEntity: osdFaqs.map((faq) => ({
++      '@type': 'Question',
++      name: faq.q,
++      acceptedAnswer: { '@type': 'Answer', text: faq.a },
++    })),
++  };
++
++  return (
++    <>
++      <SchemaMarkup schema={breadcrumbSchema} />
++      <SchemaMarkup schema={faqSchema} />
++
++      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
++        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-400">
++          <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
++          <span>&rsaquo;</span>
++          <span className="text-slate-200 font-medium">ÖSD Exam Preparation</span>
++        </nav>
++
++        <header className="rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 p-8 sm:p-12 shadow-2xl space-y-6">
++          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-extrabold border border-emerald-500/30">
++            Independent ÖSD Preparation
++          </span>
++          <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
++            ÖSD Exam Preparation in Pakistan
++          </h1>
++          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
++            Live online German classes from A1 to B2 for Pakistani learners preparing for the Austrian ÖSD German exams, with practice in reading, listening, writing and speaking.
++          </p>
++          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-xs sm:text-sm text-amber-200/90 leading-relaxed flex items-start gap-3">
++            <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
++            <div>
++              <strong>Disclaimer:</strong> German Learning School is an independent language preparation provider. We are not affiliated with or endorsed by ÖSD and are not an ÖSD exam centre. Exam dates, fees and registration are handled by licensed ÖSD exam centres.
++            </div>
++          </div>
++          <div className="flex flex-col sm:flex-row gap-4">
++            <Link href="/courses" className="px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm sm:text-base rounded-xl shadow-lg flex items-center justify-center gap-2">
++              <span>View A1–B2 Courses</span>
++              <ArrowRight className="w-4 h-4" />
++            </Link>
++            <Link href="/practice-tests" className="px-6 py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl border border-slate-700 flex items-center justify-center gap-2">
++              <BookOpen className="w-4 h-4 text-amber-400" />
++              <span>Free German Practice Tests</span>
++            </Link>
++          </div>
++        </header>
++
++        <section className="bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-4 shadow-xl">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">What Is the ÖSD Exam?</h2>
++          <p className="text-slate-200 leading-relaxed text-sm sm:text-base">
++            <strong className="text-white">Short answer:</strong>{' '}ÖSD (Österreichisches Sprachdiplom Deutsch) is the Austrian German exam system, with certificates from A1 to C2 based on the CEFR. Exams are held at licensed ÖSD centres, and modules such as reading, listening, writing and speaking can often be taken separately. To prepare from Pakistan, reach the target level first, then practise each module under timed conditions.
++          </p>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            ÖSD certificates test the same CEFR levels as the Goethe-Zertifikat and telc Deutsch. Which one you take usually depends on what the university, employer or German mission you are applying to accepts, and on which exam you can book in time. Our guide <Link href="/blog/goethe-vs-telc-vs-testdaf-vs-osd-which-german-exam" className="text-amber-400 hover:underline">Goethe vs telc vs TestDaF vs ÖSD</Link> compares the four exams.
++          </p>
++        </section>
++
++        <section className="space-y-6">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">ÖSD Exam Levels from A1 to B2</h2>
++          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
++            ÖSD offers exams at every CEFR level, plus versions for young learners and for specific purposes. These are the general exams most relevant to our A1–B2 courses:
++          </p>
++          <div className="grid sm:grid-cols-2 gap-4">
++            {osdLevels.map((item) => (
++              <div key={item.level} className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
++                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR {item.level}</span>
++                <h3 className="text-lg font-bold text-white">{item.name}</h3>
++                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{item.text}</p>
++                <Link href={item.course} className="inline-block text-xs sm:text-sm font-semibold text-amber-400 hover:underline">German {item.level} course</Link>
++              </div>
++            ))}
++          </div>
++          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
++            ÖSD also offers C1 and C2 exams, &quot;Österreich&quot; versions used in Austria, and KID exams for young learners. See the ÖSD website for the full list.
++          </p>
++        </section>
++
++        <section className="space-y-4">
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">How to Prepare for the ÖSD Exam from Pakistan</h2>
++          <ol className="space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed list-decimal pl-5">
++            <li><strong className="text-white">Confirm the level and exam you need.</strong> Check which certificate your university, employer or visa appointment accepts before choosing between ÖSD, Goethe and telc.</li>
++            <li><strong className="text-white">Find an exam centre and date.</strong> Use the exam-centre search on osd.at. Availability in Pakistan is limited, so check dates early.</li>
++            <li><strong className="text-white">Reach the level with a structured course.</strong> Our live online <Link href="/courses/german-a1" className="text-amber-400 hover:underline">A1</Link>, <Link href="/courses/german-a2" className="text-amber-400 hover:underline">A2</Link>, <Link href="/courses/german-b1" className="text-amber-400 hover:underline">B1</Link> and <Link href="/courses/german-b2" className="text-amber-400 hover:underline">B2</Link> courses cover all four skills.</li>
++            <li><strong className="text-white">Practise every module.</strong> Work on reading, listening, writing and speaking separately and under time limits. Our <Link href="/practice-tests" className="text-amber-400 hover:underline">free practice tests</Link> help you check your level.</li>
++            <li><strong className="text-white">Register with the exam centre.</strong> Book the official exam directly with the licensed ÖSD centre.</li>
++          </ol>
++        </section>
++
++        <section className="space-y-6">
++          <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
++            <HelpCircle className="w-4 h-4" />
++            <span>Got Questions?</span>
++          </div>
++          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
++          <div className="space-y-4">
++            {osdFaqs.map((faq) => (
++              <div key={faq.q} className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2 shadow-md">
++                <h3 className="text-base sm:text-lg font-bold text-white flex items-start gap-2">
++                  <span className="text-amber-400 font-extrabold">Q:</span>
++                  <span>{faq.q}</span>
++                </h3>
++                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-5">{faq.a}</p>
++              </div>
++            ))}
++          </div>
++        </section>
++
++        <section className="space-y-3">
++          <h2 className="text-xl font-extrabold text-white">Related Exam Guides</h2>
++          <ul className="grid sm:grid-cols-2 gap-2 text-sm">
++            <li><Link href="/goethe-exam-preparation" className="text-slate-300 hover:text-amber-400">Goethe exam preparation</Link></li>
++            <li><Link href="/telc-exam-preparation" className="text-slate-300 hover:text-amber-400">telc exam preparation</Link></li>
++            <li><Link href="/testdaf-preparation" className="text-slate-300 hover:text-amber-400">TestDaF preparation</Link></li>
++            <li><Link href="/german-language-requirements-germany" className="text-slate-300 hover:text-amber-400">German language requirements for Germany</Link></li>
++          </ul>
++        </section>
++
++        <section className="border-t border-slate-800 pt-6 space-y-2 text-xs text-slate-400">
++          <p>Last reviewed: {LAST_REVIEWED}. Sources:</p>
++          <ul className="space-y-1">
++            {sources.map((s) => (
++              <li key={s.href}>
++                <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-amber-400">
++                  {s.label} <ExternalLink className="w-3 h-3" />
++                </a>
++              </li>
++            ))}
++          </ul>
++        </section>
++      </div>
++    </>
++  );
++}
+diff --git a/app/practice-tests/noun-builder/page.jsx b/app/practice-tests/noun-builder/page.jsx
+index f725d83..04d53df 100644
+--- a/app/practice-tests/noun-builder/page.jsx
++++ b/app/practice-tests/noun-builder/page.jsx
+@@ -1,10 +1,11 @@
+ import React from 'react';
++import Link from 'next/link';
+ import NounBuilderEngine from '../../../src/components/noun-builder/NounBuilderEngine';
+ import { withPageOpenGraph } from '../../../src/lib/seo';
+ 
+ export const metadata = withPageOpenGraph({
+   title: 'German Noun & Article Practice (der/die/das)',
+-  description: 'Master German nouns and their articles with our interactive Noun Builder practice module.',
++  description: 'Practise German articles der, die and das with a free interactive noun trainer, plus word-ending patterns that help you remember noun genders.',
+   alternates: {
+     canonical: '/practice-tests/noun-builder',
+   },
+@@ -14,6 +15,34 @@ export default function NounBuilderStudentPage() {
+   return (
+     <div className="min-h-screen bg-slate-950">
+       <NounBuilderEngine />
++      <ArticleGuide />
+     </div>
+   );
+ }
++
++// Server-rendered guide below the interactive trainer, so the page has
++// crawlable content even before the noun data loads on the client.
++function ArticleGuide() {
++  const rules = [
++    { article: 'die', examples: 'most nouns ending in -ung, -heit, -keit, -schaft, -ion and -tät (die Zeitung, die Freiheit, die Nation)' },
++    { article: 'das', examples: 'diminutives ending in -chen and -lein, and most nouns ending in -um and -ment (das Mädchen, das Museum, das Dokument)' },
++    { article: 'der', examples: 'days, months and seasons, and most nouns ending in -ling and -ismus (der Montag, der Januar, der Sommer)' },
++  ];
++  return (
++    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-5">
++      <h2 className="text-2xl sm:text-3xl font-extrabold text-white">How to Learn der, die and das</h2>
++      <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
++        <strong className="text-white">Short answer:</strong> Every German noun has a grammatical gender shown by its article: der (masculine), die (feminine) or das (neuter). There is no single rule that covers every word, so the most reliable method is to learn each noun together with its article and plural, and to use common word-ending patterns as a guide.
++      </p>
++      <h3 className="text-lg font-bold text-white">Helpful patterns (with exceptions)</h3>
++      <ul className="space-y-2 text-sm text-slate-300 leading-relaxed">
++        {rules.map((r) => (
++          <li key={r.article}><strong className="text-amber-400">{r.article}:</strong> {r.examples}</li>
++        ))}
++      </ul>
++      <p className="text-sm text-slate-300 leading-relaxed">
++        Articles are part of the <Link href="/german-a1-syllabus" className="text-amber-400 hover:underline">German A1 syllabus</Link>. Check your level with the free <Link href="/practice-tests/german-a1" className="text-amber-400 hover:underline">A1 practice test</Link>, find case tables on our <Link href="/resources" className="text-amber-400 hover:underline">free resources page</Link>, or learn articles step by step in our live <Link href="/courses/german-a1" className="text-amber-400 hover:underline">German A1 course</Link>.
++      </p>
++    </section>
++  );
++}
+diff --git a/app/practice-tests/page.jsx b/app/practice-tests/page.jsx
+index c0c8057..b013471 100644
+--- a/app/practice-tests/page.jsx
++++ b/app/practice-tests/page.jsx
+@@ -1,14 +1,55 @@
++import Link from 'next/link';
+ import PracticeTests from '../../src/views/PracticeTests';
+ import { withPageOpenGraph } from '../../src/lib/seo';
+ 
+ export const metadata = withPageOpenGraph({
+   title: 'Free German Practice Tests',
+-  description: 'Test your German skills with our interactive online practice tests and exams.',
++  description: 'Free German practice tests for A1, A2, B1 and B2 with instant scores. Check grammar, vocabulary and reading before your Goethe, telc or ÖSD exam.',
+   alternates: {
+     canonical: '/practice-tests',
+   },
+ });
+ 
++const LEVELS = [
++  { level: 'A1', test: '/practice-tests/german-a1', course: '/courses/german-a1', note: 'Everyday vocabulary, articles, present tense and short reading texts.' },
++  { level: 'A2', test: '/practice-tests/german-a2', course: '/courses/german-a2', note: 'Past tense, dative case, routines, work and health topics.' },
++  { level: 'B1', test: '/practice-tests/german-b1', course: '/courses/german-b1', note: 'Opinions, connectors, subordinate clauses and longer texts.' },
++  { level: 'B2', test: '/practice-tests/german-b2', course: '/courses/german-b2', note: 'Complex grammar, formal register and academic-style reading.' },
++];
++
++// Server-rendered guide below the interactive tool, so the page explains
++// itself to readers and search engines without relying on client JS.
++function PracticeTestsGuide() {
++  return (
++    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-6">
++      <h2 className="text-2xl sm:text-3xl font-extrabold text-white">About These Free German Practice Tests</h2>
++      <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
++        <strong className="text-white">Short answer:</strong> These are free online German practice tests for CEFR levels A1, A2, B1 and B2. Each level test checks grammar, vocabulary and reading in the style of Goethe and telc exam tasks and shows your score straight away, so you can see which level to study next. They are independent practice tools, not official Goethe-Institut or telc exams.
++      </p>
++      <div className="grid sm:grid-cols-2 gap-4">
++        {LEVELS.map(({ level, test, course, note }) => (
++          <div key={level} className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
++            <h3 className="text-lg font-bold text-white">German {level} Practice Test</h3>
++            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{note}</p>
++            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm font-semibold">
++              <Link href={test} className="text-amber-400 hover:underline">Take the {level} test</Link>
++              <Link href={course} className="text-slate-300 hover:text-amber-400 hover:underline">German {level} course</Link>
++            </div>
++          </div>
++        ))}
++      </div>
++      <p className="text-sm text-slate-300 leading-relaxed">
++        Want to practise der, die and das? Try the <Link href="/practice-tests/noun-builder" className="text-amber-400 hover:underline">German noun and article trainer</Link>. Preparing for an official exam? See our guides to <Link href="/goethe-exam-preparation" className="text-amber-400 hover:underline">Goethe</Link>, <Link href="/telc-exam-preparation" className="text-amber-400 hover:underline">telc</Link>, <Link href="/osd-exam-preparation" className="text-amber-400 hover:underline">ÖSD</Link> and <Link href="/testdaf-preparation" className="text-amber-400 hover:underline">TestDaF</Link> preparation.
++      </p>
++    </section>
++  );
++}
++
+ export default function PracticeTestsPage() {
+-  return <PracticeTests />;
++  return (
++    <>
++      <PracticeTests />
++      <PracticeTestsGuide />
++    </>
++  );
+ }
+diff --git a/app/resources/page.jsx b/app/resources/page.jsx
+index 8930bbf..c826aea 100644
+--- a/app/resources/page.jsx
++++ b/app/resources/page.jsx
+@@ -337,6 +337,14 @@ export default function ResourcesPage() {
+                   <h3 className="text-base font-bold text-white">TestDaF Preparation</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">Academic German preparation targeting the TDN 4 university benchmark.</p>
+                 </Link>
++                <Link href="/osd-exam-preparation" className="p-5 bg-slate-900 border border-slate-800 hover:border-amber-500 rounded-2xl transition-colors block space-y-2">
++                  <h3 className="text-base font-bold text-white">ÖSD Exam Preparation</h3>
++                  <p className="text-xs text-slate-400 leading-relaxed">Austrian ÖSD German exams from A1 to B2: levels, modules and how to prepare.</p>
++                </Link>
++                <Link href="/german-language-requirements-germany" className="p-5 bg-slate-900 border border-slate-800 hover:border-amber-500 rounded-2xl transition-colors block space-y-2">
++                  <h3 className="text-base font-bold text-white">German Language Requirements</h3>
++                  <p className="text-xs text-slate-400 leading-relaxed">Which German level you need for the Opportunity Card, Ausbildung, work, study and family reunion.</p>
++                </Link>
+               </div>
+             </section>
+ 
+diff --git a/app/sitemap.js b/app/sitemap.js
+index 95a53ec..5e847de 100644
+--- a/app/sitemap.js
++++ b/app/sitemap.js
+@@ -17,6 +17,8 @@ export default async function sitemap() {
+     '/goethe-exam-preparation',
+     '/telc-exam-preparation',
+     '/testdaf-preparation',
++    '/osd-exam-preparation',
++    '/german-language-requirements-germany',
+     '/about',
+     '/contact',
+     '/faq',
+diff --git a/app/telc-exam-preparation/page.jsx b/app/telc-exam-preparation/page.jsx
+index aabf168..7f8f017 100644
+--- a/app/telc-exam-preparation/page.jsx
++++ b/app/telc-exam-preparation/page.jsx
+@@ -47,7 +47,7 @@ const telcFaqs = [
+   },
+   {
+     q: 'Is telc accepted for German visas and university admission?',
+-    a: 'Yes. telc Deutsch certificates from A1 to B2/C1 are officially accepted by the German Embassy for spouse visas (A1), skilled worker visas (B1/B2), and by many German universities for academic entrance (e.g., telc Deutsch C1 Hochschule or B2).'
++    a: 'telc Deutsch certificates are widely used as language proof, for example A1 for many spouse-visa cases and B1 for the vocational training (Ausbildung) visa. The work visa for qualified professionals has no legal German requirement. For university entrance, telc Deutsch C1 Hochschule is the telc exam designed for this purpose; always check which certificates your embassy appointment, university or employer accepts.'
+   },
+   {
+     q: 'Is German Learning School an official telc examination center?',
+@@ -59,7 +59,7 @@ const telcFaqs = [
+   },
+   {
+     q: 'How does telc compare to the Goethe-Zertifikat?',
+-    a: 'Both telc and Goethe-Zertifikat adhere to the identical CEFR standards (A1 to C2) and enjoy equivalent legal acceptance for German visas and employment. The primary difference lies in specific task formats and question structuring.'
++    a: 'Both telc and Goethe-Zertifikat adhere to the identical CEFR standards (A1 to C2) and are both widely accepted as proof of German, although the institution asking for a certificate decides which ones it accepts. The primary difference lies in specific task formats and question structuring.'
+   },
+   {
+     q: 'Do you provide mock tests for telc preparation?',
+@@ -194,28 +194,28 @@ export default function TelcExamPreparation() {
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR A1</span>
+                   <h3 className="text-lg font-bold text-white">telc Deutsch A1</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Certifies beginner German skills for basic everyday interactions and satisfies language requirements for the German spousal visa.
++                    Certifies beginner German skills for basic everyday interactions and is commonly used as proof of basic German for the spouse visa in many family-reunion cases.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR A2</span>
+                   <h3 className="text-lg font-bold text-white">telc Deutsch A2</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Validates elementary German proficiency, contributing points toward the Opportunity Card (Chancenkarte) and Au Pair programs.
++                    Validates elementary German proficiency, earning one point toward the Opportunity Card (Chancenkarte) points system.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR B1</span>
+                   <h3 className="text-lg font-bold text-white">telc Deutsch B1 / Zertifikat Deutsch</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Independent communication proficiency, widely recognized for vocational training (Ausbildung), job search, and naturalization.
++                    Independent communication proficiency; B1 is the level normally required for the vocational training (Ausbildung) visa.
+                   </p>
+                 </div>
+                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                   <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR B2</span>
+                   <h3 className="text-lg font-bold text-white">telc Deutsch B2 &amp; B2/C1 Medizin</h3>
+                   <p className="text-xs text-slate-400 leading-relaxed">
+-                    Advanced language competence essential for university admissions, engineers, and foreign medical personnel seeking license recognition.
++                    Upper-intermediate German for university applicants and professionals; telc B2·C1 Medizin is a separate exam that some federal states accept for doctors.
+                   </p>
+                 </div>
+               </div>
+@@ -453,6 +453,14 @@ export default function TelcExamPreparation() {
+                   <span>TestDaF Preparation in Pakistan</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+                 </Link>
++                <Link href="/osd-exam-preparation" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>ÖSD Exam Preparation</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
++                <Link href="/german-language-requirements-germany" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>German Language Requirements for Germany</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
+                 <Link href="/practice-tests" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
+                   <span>Free German Practice Tests</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+diff --git a/app/testdaf-preparation/page.jsx b/app/testdaf-preparation/page.jsx
+index 60b7e00..bfe9bdf 100644
+--- a/app/testdaf-preparation/page.jsx
++++ b/app/testdaf-preparation/page.jsx
+@@ -434,6 +434,14 @@ export default function TestDaFPreparation() {
+                   <span>telc Exam Preparation</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+                 </Link>
++                <Link href="/osd-exam-preparation" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>ÖSD Exam Preparation</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
++                <Link href="/german-language-requirements-germany" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
++                  <span>German Language Requirements for Germany</span>
++                  <ArrowRight className="w-3.5 h-3.5" />
++                </Link>
+                 <Link href="/practice-tests" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
+                   <span>Practice Tests Hub</span>
+                   <ArrowRight className="w-3.5 h-3.5" />
+diff --git a/public/llms.txt b/public/llms.txt
+index 50cb6ba..e14769b 100644
+--- a/public/llms.txt
++++ b/public/llms.txt
+@@ -29,6 +29,10 @@ German Learning School is an independent preparation provider. It is not an exam
+ - [Goethe Exam Preparation](https://germanlearningschool.com/goethe-exam-preparation): Preparation for the Goethe-Zertifikat A1–B2 modules (reading, listening, writing, speaking).
+ - [telc Exam Preparation](https://germanlearningschool.com/telc-exam-preparation): Preparation for telc Deutsch exams, including the telc B2 Medizin path for healthcare professionals.
+ - [TestDaF Preparation](https://germanlearningschool.com/testdaf-preparation): Academic German preparation for the TestDaF, used for admission to German universities.
++- [ÖSD Exam Preparation](https://germanlearningschool.com/osd-exam-preparation): The Austrian ÖSD German exams from A1 to B2 (levels, modules, how ÖSD compares with Goethe and telc) and how to prepare from Pakistan.
++
++## Germany Pathways
++- [German Language Requirements for Germany](https://germanlearningschool.com/german-language-requirements-germany): Which German level is needed for the Opportunity Card, vocational training (Ausbildung), work visas, study, family reunion, and doctors and nurses, based on official German government sources and dated.
+ 
+ ## Learning Resources
+ - [Free Resources](https://germanlearningschool.com/resources): Free German vocabulary lists and grammar (case) reference tables — a good starting point for anyone trying to learn German online for free before committing to a course.
+diff --git a/src/components/CourseLevelPage.jsx b/src/components/CourseLevelPage.jsx
+index 720bc1f..a3a3847 100644
+--- a/src/components/CourseLevelPage.jsx
++++ b/src/components/CourseLevelPage.jsx
+@@ -125,7 +125,21 @@ export default async function CourseLevelPage({ level }) {
+             
+             <section className="space-y-4">
+               <h2 className="text-3xl font-extrabold text-white">Course Overview</h2>
++              {content.shortAnswer && (
++                <p className="text-slate-200 leading-relaxed">
++                  <strong className="text-white">Short answer:</strong> {content.shortAnswer}
++                </p>
++              )}
+               <p className="text-slate-300 leading-relaxed">{content.overview}</p>
++              {level === 'B1' && (
++                <p className="text-slate-300 leading-relaxed">
++                  The level you need depends on your visa or work route. Check the{' '}
++                  <Link href="/german-language-requirements-germany" className="text-emerald-400 hover:underline">
++                    German language requirements for Germany
++                  </Link>
++                  {' '}for Ausbildung, work visas and the Opportunity Card.
++                </p>
++              )}
+             </section>
+ 
+             <section className="space-y-6">
+@@ -304,6 +318,9 @@ export default async function CourseLevelPage({ level }) {
+                   </div>
+                 ))}
+               </div>
++              <p className="text-sm text-slate-400">
++                More questions about classes, fees and exams? See our <Link href="/faq" className="text-amber-400 hover:underline">German course FAQ</Link> or read <Link href="/howItWorks" className="text-amber-400 hover:underline">how our online classes work</Link>.
++              </p>
+             </section>
+           </div>
+ 
+@@ -378,6 +395,12 @@ export default async function CourseLevelPage({ level }) {
+                 <Link href="/testdaf-preparation" className="text-sm text-slate-300 hover:text-white hover:underline">
+                   &bull; TestDaF Preparation
+                 </Link>
++                <Link href="/osd-exam-preparation" className="text-sm text-slate-300 hover:text-white hover:underline">
++                  &bull; ÖSD Exam Preparation
++                </Link>
++                <Link href="/german-language-requirements-germany" className="text-sm text-slate-300 hover:text-white hover:underline">
++                  &bull; German Language Requirements for Germany
++                </Link>
+                 <Link href="/practice-tests" className="text-sm text-slate-300 hover:text-white hover:underline">
+                   &bull; All German Practice Tests
+                 </Link>
+diff --git a/src/components/PracticeTestLevelPage.jsx b/src/components/PracticeTestLevelPage.jsx
+index ef2c14a..f434a6c 100644
+--- a/src/components/PracticeTestLevelPage.jsx
++++ b/src/components/PracticeTestLevelPage.jsx
+@@ -417,7 +417,7 @@ export default function PracticeTestLevelPage({ level }) {
+                 <Link href="/blog/what-german-level-do-you-need-for-a-germany-work-visa-a1-to-c1-explained" className="p-4 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl transition flex items-center justify-between group block">
+                   <div>
+                     <h3 className="text-sm font-bold text-white group-hover:text-amber-400">German Level for Work Visas &amp; Ausbildung</h3>
+-                    <p className="text-xs text-slate-400 mt-0.5">Why B1 certification is mandatory for skilled immigration and training.</p>
++                    <p className="text-xs text-slate-400 mt-0.5">Which German work and training routes ask for B1, and which have no fixed requirement.</p>
+                   </div>
+                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-400 shrink-0 ml-3" />
+                 </Link>
+diff --git a/src/lib/blogContent.js b/src/lib/blogContent.js
+index 9665142..a3a8af8 100644
+--- a/src/lib/blogContent.js
++++ b/src/lib/blogContent.js
+@@ -10,3 +10,19 @@ export function normalizeBlogContentHeadings(html) {
+     .replace(/<h1(\s[^>]*)?>/gi, (_, attrs = '') => `<h2${attrs}>`)
+     .replace(/<\/h1\s*>/gi, '</h2>');
+ }
++
++// Posts pasted into the editor store every space between words as a
++// non-breaking space (&nbsp;), so paragraphs cannot wrap and get clipped on
++// narrow screens. Turn them back into normal spaces. Text content is
++// otherwise unchanged; <pre> blocks are left alone.
++export function normalizeBlogContentSpaces(html) {
++  if (typeof html !== 'string' || !/&nbsp;|&#160;|\u00a0/.test(html)) return html;
++  return html
++    .split(/(<pre[\s\S]*?<\/pre>)/i)
++    .map((part) => (/^<pre/i.test(part) ? part : part.replace(/&nbsp;|&#160;|\u00a0/g, ' ')))
++    .join('');
++}
++
++export function normalizeBlogContent(html) {
++  return normalizeBlogContentSpaces(normalizeBlogContentHeadings(html));
++}
+diff --git a/src/lib/seoLevelData.js b/src/lib/seoLevelData.js
+index 4734b3a..3b0c3e2 100644
+--- a/src/lib/seoLevelData.js
++++ b/src/lib/seoLevelData.js
+@@ -1,6 +1,7 @@
+ export const levelData = {
+   'A1': {
+     h1: 'German A1 Course in Pakistan',
++    shortAnswer: 'German A1 is the starting level for complete beginners. At German Learning School the A1 course runs for about 6–8 weeks (roughly 80 guided hours) of live online Zoom classes, depending on your batch. It covers greetings, personal information, numbers, everyday situations and present-tense grammar, and prepares you for the Goethe-Zertifikat A1 and telc Deutsch A1 exams.',
+     intro: 'Start your German language journey with our German A1 course in Pakistan, tailored for absolute beginners. Learn foundational German grammar, everyday vocabulary, and conversational speaking through live online Zoom classes taught live by our instructors. Prepare confidently for the Goethe-Zertifikat A1 exam from Karachi, Lahore, Islamabad, or anywhere across Pakistan.',
+     overview: 'Our German A1 course in Pakistan provides a comprehensive, structured starting point for learning the German language from scratch according to the official CEFR (Common European Framework of Reference for Languages) standard. This course is specially designed for Pakistani students planning higher education in Germany, professionals preparing for German job markets, and spouses seeking a German Family Reunion Visa (Ehegattennachzug). Through interactive live classes, you will develop balanced competence in all four language competencies: listening (Hören), reading (Lesen), writing (Schreiben), and speaking (Sprechen).',
+     learningPoints: [
+@@ -16,7 +17,7 @@ export const levelData = {
+       'Listening comprehension for everyday announcements and dialogues'
+     ],
+     skills: 'Throughout the A1 level, you will master essential German grammar and everyday communication skills. You will understand how to construct grammatically sound sentences using the Nominative and Accusative cases, conjugate modal verbs (können, müssen, möchten), and use personal pronouns correctly. High-frequency vocabulary topics include family, food and drinks, housing, hobbies, work, and weather. By the end of this course, you will be able to converse in routine social situations, comprehend simple written notices, and comfortably express your daily needs in German.',
+-    examPrep: 'Passing the Goethe-Zertifikat A1 (Start Deutsch 1) or telc Deutsch A1 exam is a critical requirement for German visa applications and university preparatory courses. Our course includes intensive exam preparation featuring authentic mock tests, sample letter-writing exercises, listening audio drills, and interactive speaking simulations replicating official Goethe exam conditions.',
++    examPrep: 'An A1 certificate such as the Goethe-Zertifikat A1 (Start Deutsch 1) or telc Deutsch A1 is commonly used as proof of basic German for the spouse visa in many family-reunion cases, and A1 is the minimum German level for the points-based Opportunity Card. Our course includes intensive exam preparation featuring authentic mock tests, sample letter-writing exercises, listening audio drills, and interactive speaking simulations replicating official Goethe exam conditions.',
+     faqs: [
+       {
+         q: 'What is included in the German A1 course in Pakistan?',
+@@ -46,8 +47,9 @@ export const levelData = {
+   },
+   'A2': {
+     h1: 'German A2 Course in Pakistan',
++    shortAnswer: 'German A2 follows A1 and takes about 6–8 weeks (roughly 80 guided hours) of live online classes. You learn to talk about your background, work, health and daily routines, use the past tense and the dative case, and prepare for the Goethe-Zertifikat A2 and telc Deutsch A2 exams. A2 is also the usual step before B1.',
+     intro: 'Advance your language proficiency with our German A2 course in Pakistan. Build upon your elementary foundation, master the conversational past tense (Perfekt), expand your vocabulary, and prepare for the Goethe-Zertifikat A2 exam with live online interactive classes.',
+-    overview: 'The German A2 course bridges basic beginner knowledge and independent communication. Designed according to CEFR guidelines, this level deepens your grammatical mastery and significantly expands your active vocabulary. Whether you are aiming for vocational training (Ausbildung) in Germany, fulfilling visa conditions, or advancing your academic path, our online classes provide the targeted practice and personalized teacher feedback you need to succeed.',
++    overview: 'The German A2 course bridges basic beginner knowledge and independent communication. Designed according to CEFR guidelines, this level deepens your grammatical mastery and significantly expands your active vocabulary. Whether you are working towards the B1 level usually needed for vocational training (Ausbildung) in Germany, collecting points for the Opportunity Card, or advancing your academic path, our online classes provide the targeted practice and personalized teacher feedback you need to succeed.',
+     learningPoints: [
+       'Conversing fluently about past events and experiences using Perfekt and Präteritum',
+       'Mastering the Dative case and two-way prepositions (Wechselpräpositionen)',
+@@ -67,7 +69,7 @@ export const levelData = {
+       },
+       {
+         q: 'Why is German A2 important for Pakistanis moving to Germany?',
+-        a: 'German A2 is often a benchmark for Au Pair visas, certain vocational training programs (Ausbildung), and enhances visa interview confidence. It is also the necessary stepping stone toward B1 proficiency.'
++        a: 'A2 is the level asked for some routes, such as the visa for recognition of foreign qualifications, and it earns one point for the German Opportunity Card (Chancenkarte). Most learners use A2 as the step towards B1, which is normally required for the vocational training (Ausbildung) visa.'
+       },
+       {
+         q: 'What is the duration and class format for German A2?',
+@@ -85,8 +87,9 @@ export const levelData = {
+   },
+   'B1': {
+     h1: 'German B1 Course & Online Classes in Pakistan',
+-    intro: 'Achieve independent fluency with our live German B1 classes in Pakistan. Master complex German grammar, express opinions confidently, and prepare comprehensively for the Goethe-Zertifikat B1 exam—essential for Studienkolleg, university admission, and German job visas.',
+-    overview: 'Our German B1 classes mark a pivotal transition in your German language education, taking you into independent language use (selbstständige Sprachverwendung). Recognized worldwide as the baseline requirement for university preparatory colleges (Studienkolleg), nursing and healthcare recruitment, and the German Opportunity Card (Chancenkarte), this B1 course equips you to understand the main points of clear standard input on familiar matters and handle virtually all travel and everyday situations in German-speaking countries.',
++    shortAnswer: 'German B1 takes about 8–10 weeks (roughly 100 guided hours) of live online classes after A2. At B1 you can handle most everyday and work situations, give opinions and describe experiences. B1 is normally required for the German vocational training (Ausbildung) visa, and the course prepares you for the Goethe-Zertifikat B1 and telc Deutsch B1 exams.',
++    intro: 'Achieve independent fluency with our live German B1 classes in Pakistan. Master complex German grammar, express opinions confidently, and prepare comprehensively for the Goethe-Zertifikat B1 exam, the level normally required for the German vocational training (Ausbildung) visa and commonly asked for by Studienkollegs.',
++    overview: 'Our German B1 classes mark a pivotal transition in your German language education, taking you into independent language use (selbstständige Sprachverwendung). B1 is normally required for the German vocational training (Ausbildung) visa, is commonly asked for by Studienkollegs, and earns two points for the German Opportunity Card (Chancenkarte). This B1 course equips you to understand the main points of clear standard input on familiar matters and handle virtually all travel and everyday situations in German-speaking countries.',
+     learningPoints: [
+       'Independent communication and expressing nuanced personal viewpoints',
+       'Mastery of advanced clause structures: relative clauses (Relativsätze) and infinitive clauses with zu',
+@@ -102,11 +105,11 @@ export const levelData = {
+     faqs: [
+       {
+         q: 'Is German B1 required for Studienkolleg and university admission in Germany?',
+-        a: 'Yes, most German Studienkollegs require at least a B1 (and often B2) certificate for entrance exam eligibility. Many English-taught degree programs also recommend B1 for daily student life and part-time jobs.'
++        a: 'Each Studienkolleg sets its own entrance requirements, and many ask for a B1 or B2 certificate before the entrance exam. For degree programmes taught in German, universities usually ask for a higher level (often C1-level proof such as TestDaF TDN 4 or DSH-2), so check the admission page of your chosen programme.'
+       },
+       {
+         q: 'Is B1 required for the German Opportunity Card (Chancenkarte) or healthcare jobs?',
+-        a: 'German B1 is highly valued for the Chancenkarte point system and is the baseline requirement for foreign nurses and medical personnel seeking recognition in Germany.'
++        a: 'No. The points-based Opportunity Card requires at least A1 German or B2 English; German B1 earns two points. For nurses, the German level needed for professional recognition is set by each federal state and is often B1 or B2. B1 is normally required for the vocational training (Ausbildung) visa.'
+       },
+       {
+         q: 'Can I retake individual modules of the Goethe B1 exam if needed?',
+@@ -124,8 +127,9 @@ export const levelData = {
+   },
+   'B2': {
+     h1: 'German B2 Course in Pakistan',
++    shortAnswer: 'German B2 takes about 10–12 weeks (roughly 120 guided hours) of live online classes after B1. At B2 you can follow complex texts, discuss abstract topics and communicate in professional settings. The course prepares you for the Goethe-Zertifikat B2 and telc Deutsch B2 exams and is the usual starting point for TestDaF or medical German preparation.',
+     intro: 'Attain advanced professional fluency with our German B2 course in Pakistan. Master complex grammatical structures, academic discourse, and prepare for the Goethe-Zertifikat B2 and TestDaF exams for German university degrees, medical licensing, and engineering careers.',
+-    overview: 'The German B2 course represents upper-intermediate proficiency (kompetente Sprachverwendung), universally recognized by German universities for direct degree admission and state medical councils (Approbation) for doctors and nurses. At this level, you gain the competence to comprehend complex technical and abstract texts, participate spontaneously in detailed discussions, and write articulate essays and professional reports.',
++    overview: 'The German B2 course represents upper-intermediate proficiency (kompetente Sprachverwendung), a common target for applicants to German universities and for healthcare professionals, who usually need general German at B2 level alongside a separate medical language exam. At this level, you gain the competence to comprehend complex technical and abstract texts, participate spontaneously in detailed discussions, and write articulate essays and professional reports.',
+     learningPoints: [
+       'Fluent, spontaneous interaction and debate on complex topics with native speakers',
+       'Comprehending detailed lectures, technical discussions, and academic articles',
+@@ -140,11 +144,11 @@ export const levelData = {
+     faqs: [
+       {
+         q: 'Is German B2 required for doctors, nurses, and engineers in Germany?',
+-        a: 'Yes, German B2 is mandatory for foreign medical professionals seeking German medical license recognition (Approbation / Fachsprachprüfung) and is standard for engineers and skilled professionals.'
++        a: 'For doctors, most German federal states require general German at B2 level plus a medical language exam (Fachsprachprüfung) oriented to C1. Nurses usually need B1 or B2, depending on the state. For engineers and other qualified professionals there is no legal German requirement for the work visa, although many employers expect B1–B2.'
+       },
+       {
+         q: 'Does a B2 certificate allow direct entry into German universities?',
+-        a: 'Many German-taught bachelor\'s and master\'s degree programs accept the Goethe-Zertifikat B2 or telc B2 for direct admission, while others may require TestDaF (TDN 4) or C1. B2 is also the ideal bridge to TestDaF preparation.'
++        a: 'It depends on the university and programme. Many German-taught degree programmes ask for C1-level proof such as TestDaF (TDN 4 in all parts) or DSH-2, while some accept B2 for specific programmes. B2 is the usual starting point for TestDaF preparation.'
+       },
+       {
+         q: 'What are the prerequisites to enroll in the German B2 course?',
+diff --git a/src/views/BlogPost.jsx b/src/views/BlogPost.jsx
+index 2847cbc..1a4b085 100644
+--- a/src/views/BlogPost.jsx
++++ b/src/views/BlogPost.jsx
+@@ -30,6 +30,8 @@ export default function BlogPost({ post, relatedPosts }) {
+   const isGoethe = text.includes('goethe') || slug.includes('goethe');
+   const isTelc = text.includes('telc') || slug.includes('telc');
+   const isTestdaf = text.includes('testdaf') || slug.includes('testdaf');
++  const isOsd = text.includes('ösd') || text.includes('osd') || slug.includes('osd');
++  const isPathway = /visa|ausbildung|opportunity card|chancenkarte|approbation|family reunion|spouse|blue card/.test(text) || /visa|ausbildung|medizin/.test(slug);
+ 
+   return (
+     <article className="pb-20">
+@@ -159,6 +161,18 @@ export default function BlogPost({ post, relatedPosts }) {
+                     <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
+                   </Link>
+                 )}
++                {isOsd && (
++                  <Link href="/osd-exam-preparation" className="p-3.5 bg-slate-950 border border-slate-800 hover:border-amber-500/40 rounded-xl transition flex items-center justify-between group">
++                    <span className="text-xs font-bold text-white group-hover:text-amber-400">ÖSD Exam Preparation</span>
++                    <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
++                  </Link>
++                )}
++                {isPathway && (
++                  <Link href="/german-language-requirements-germany" className="p-3.5 bg-slate-950 border border-slate-800 hover:border-amber-500/40 rounded-xl transition flex items-center justify-between group">
++                    <span className="text-xs font-bold text-white group-hover:text-amber-400">German Level Requirements for Germany</span>
++                    <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
++                  </Link>
++                )}
+                 {isTestdaf && (
+                   <Link href="/testdaf-preparation" className="p-3.5 bg-slate-950 border border-slate-800 hover:border-amber-500/40 rounded-xl transition flex items-center justify-between group">
+                     <span className="text-xs font-bold text-white group-hover:text-amber-400">TestDaF Preparation</span>
+diff --git a/src/views/Courses.jsx b/src/views/Courses.jsx
+index 91b9682..03d53ee 100644
+--- a/src/views/Courses.jsx
++++ b/src/views/Courses.jsx
+@@ -194,6 +194,12 @@ export default function Courses({ currentLang, setActiveTab, onOpenTrialModal, i
+           <Link href="/testdaf-preparation" className="inline-block px-6 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 rounded-full text-sm font-bold transition-all">
+             TestDaF Preparation
+           </Link>
++          <Link href="/osd-exam-preparation" className="inline-block px-6 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 rounded-full text-sm font-bold transition-all">
++            ÖSD Exam Preparation
++          </Link>
++          <Link href="/german-language-requirements-germany" className="inline-block px-6 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 rounded-full text-sm font-bold transition-all">
++            German Level Requirements for Germany
++          </Link>
+           <Link href="/practice-tests" className="inline-block px-6 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 rounded-full text-sm font-bold transition-all">
+             Free German Practice Tests
+           </Link>
+diff --git a/src/views/Home.jsx b/src/views/Home.jsx
+index f364773..070361b 100644
+--- a/src/views/Home.jsx
++++ b/src/views/Home.jsx
+@@ -163,7 +163,7 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
+       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 text-center">
+         <h2 className="text-3xl font-extrabold text-white mb-4">Goethe &amp; telc Exam Preparation in Pakistan</h2>
+         <p className="text-slate-400 max-w-3xl mx-auto mb-6 leading-relaxed">
+-          Prepare for recognized German language certifications with structured practice for listening, reading, writing, and speaking. We provide targeted coaching for <Link href="/goethe-exam-preparation" className="text-amber-400 font-semibold hover:underline">Goethe Exam Preparation</Link>, <Link href="/telc-exam-preparation" className="text-emerald-400 font-semibold hover:underline">telc exam preparation</Link>, and <Link href="/testdaf-preparation" className="text-teal-400 font-semibold hover:underline">TestDaF Preparation</Link> to help students across Pakistan prepare for their exams.
++          Prepare for recognized German language certifications with structured practice for listening, reading, writing, and speaking. We provide targeted coaching for <Link href="/goethe-exam-preparation" className="text-amber-400 font-semibold hover:underline">Goethe Exam Preparation</Link>, <Link href="/telc-exam-preparation" className="text-emerald-400 font-semibold hover:underline">telc exam preparation</Link>, <Link href="/osd-exam-preparation" className="text-emerald-400 font-semibold hover:underline">ÖSD exam preparation</Link> and <Link href="/testdaf-preparation" className="text-teal-400 font-semibold hover:underline">TestDaF Preparation</Link> to help students across Pakistan prepare for their exams.
+         </p>
+         <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-4 text-xs font-semibold">
+           <Link href="/goethe-exam-preparation" className="text-amber-400 hover:underline">
+@@ -177,6 +177,10 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
+           <Link href="/testdaf-preparation" className="text-teal-400 hover:underline">
+             TestDaF Preparation &rarr;
+           </Link>
++          <span className="text-slate-600 hidden sm:inline">&bull;</span>
++          <Link href="/german-language-requirements-germany" className="text-amber-400 hover:underline">
++            German Level Requirements for Germany &rarr;
++          </Link>
+         </div>
+       </section>
+       <ExamLogosRow />
+@@ -362,7 +366,7 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
+         <div className="space-y-4">
+           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+             <h3 className="text-lg font-bold text-white mb-2">How can I join a German language course online in Pakistan?</h3>
+-            <p className="text-slate-400 text-sm leading-relaxed">You can join our online German classes from Karachi, Lahore, Islamabad, or any city in Pakistan. We offer live interactive Zoom classes, class recordings, and personalized feedback.</p>
++            <p className="text-slate-400 text-sm leading-relaxed">You can join our online German classes from Karachi, Lahore, Islamabad, or any city in Pakistan. If you want to learn German in Karachi without travelling across the city, you attend the same live Zoom batches from home. We teach online only and do not run a physical campus, so there is no commute. You get live interactive classes, class recordings and personalised feedback.</p>
+           </div>
+           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+             <h3 className="text-lg font-bold text-white mb-2">Which levels are covered in your German classes?</h3>
+diff --git a/src/views/HowOnlineWorks.jsx b/src/views/HowOnlineWorks.jsx
+index 5834731..908e73e 100644
+--- a/src/views/HowOnlineWorks.jsx
++++ b/src/views/HowOnlineWorks.jsx
+@@ -15,6 +15,9 @@ export default function HowOnlineWorks({ setActiveTab, onOpenTrialModal }) {
+         <p className="text-sm text-slate-300">
+           Learn German effectively from your home in Karachi, Lahore, Islamabad, Rawalpindi, Peshawar, Quetta, or anywhere in Pakistan.
+         </p>
++        <p className="text-sm text-slate-200 leading-relaxed">
++          <strong className="text-white">Short answer:</strong> Classes are taught live on Zoom in scheduled batches. You join from a phone or laptop, practise speaking with your teacher and classmates in real time, and every session is recorded so you can review it later. Enrollment is handled on WhatsApp, and current fees and batch timings are listed on the <Link href="/courses" className="text-amber-400 hover:underline">Courses page</Link>.
++        </p>
+       </div>
+ 
+       {/* 4 Steps Grid */}
+-- 
+2.43.0
+
+
+From 7e4f97ea37152db62814ab4e5f04a64a9e9912c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Sep 2026 16:35:58 +0500
+Subject: [PATCH 2/3] fix: remove unsupported claims and tighten SEO/AEO
+ content
+
+- Rewrite unverifiable claims ("gold standard", "expert teachers",
+  telc "recognized by embassies", FAQ recording/embassy claims)
+- Add visible FAQ (and matching FAQ schema) on German level per
+  Germany route, linking the requirements guide; add B2 duration
+- Correct B1 resource descriptions (Opportunity Card needs A1/B2 English)
+- Neutral alt text for stock hero image; descriptive logo alt; aria-label
+- llms.txt: remove hype and inaccurate requirement wording
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01V5igHLLjwd2WDHgJ62BBjG
+---
+ app/courses/german-b1/page.jsx       |  6 +++---
+ app/goethe-exam-preparation/page.jsx |  2 +-
+ app/layout.jsx                       |  4 ++--
+ app/page.jsx                         |  6 +++---
+ app/telc-exam-preparation/page.jsx   |  2 +-
+ public/llms.txt                      | 12 ++++++------
+ src/components/CourseLevelPage.jsx   |  4 ++--
+ src/components/Footer.jsx            |  2 +-
+ src/components/Navbar.jsx            |  4 ++--
+ src/mockData/seedData.js             | 17 +++++++++++------
+ src/views/About.jsx                  |  2 +-
+ src/views/Home.jsx                   |  3 ++-
+ 12 files changed, 35 insertions(+), 29 deletions(-)
+
+diff --git a/app/courses/german-b1/page.jsx b/app/courses/german-b1/page.jsx
+index 9a4d9f5..bc39822 100644
+--- a/app/courses/german-b1/page.jsx
++++ b/app/courses/german-b1/page.jsx
+@@ -3,13 +3,13 @@ import { withPageOpenGraph } from '../../../src/lib/seo';
+ 
+ export const metadata = withPageOpenGraph({
+   title: 'German B1 Classes & Course in Pakistan | German Learning School',
+-  description: 'Join live German B1 classes online in Pakistan. Master intermediate grammar, speaking, and vocabulary with expert teachers and Goethe B1 exam preparation.',
++  description: 'Join live German B1 classes online in Pakistan. Build intermediate grammar, speaking and vocabulary for work and Ausbildung, with Goethe and telc B1 prep.',
+   alternates: {
+     canonical: '/courses/german-b1',
+   },
+   openGraph: {
+     title: 'German B1 Classes & Course in Pakistan | German Learning School',
+-    description: 'Join live German B1 classes online in Pakistan. Master intermediate grammar, speaking, and vocabulary with expert teachers and Goethe B1 exam preparation.',
++    description: 'Join live German B1 classes online in Pakistan. Build intermediate grammar, speaking and vocabulary for work and Ausbildung, with Goethe and telc B1 prep.',
+     url: 'https://germanlearningschool.com/courses/german-b1',
+     siteName: 'German Learning School',
+     locale: 'en_PK',
+@@ -18,7 +18,7 @@ export const metadata = withPageOpenGraph({
+   twitter: {
+     card: 'summary_large_image',
+     title: 'German B1 Classes & Course in Pakistan | German Learning School',
+-    description: 'Join live German B1 classes online in Pakistan. Master intermediate grammar, speaking, and vocabulary with expert teachers and Goethe B1 exam preparation.',
++    description: 'Join live German B1 classes online in Pakistan. Build intermediate grammar, speaking and vocabulary for work and Ausbildung, with Goethe and telc B1 prep.',
+   },
+ });
+ 
+diff --git a/app/goethe-exam-preparation/page.jsx b/app/goethe-exam-preparation/page.jsx
+index f4c5e47..6e414f6 100644
+--- a/app/goethe-exam-preparation/page.jsx
++++ b/app/goethe-exam-preparation/page.jsx
+@@ -158,7 +158,7 @@ export default function GoetheExamPreparation() {
+                 <strong className="text-white">Short answer:</strong> To prepare for a Goethe-Zertifikat exam from Pakistan, first confirm the level your visa, university or employer asks for (A1–B2), then practise all four modules — Lesen, Hören, Schreiben and Sprechen — under timed conditions. Register for the official exam with the Goethe-Institut; German Learning School provides preparation only.
+               </p>
+               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
+-                The Goethe-Zertifikat is the gold standard for certifying German language proficiency worldwide. Recognized by the German Federal Foreign Office (Auswärtiges Amt), universities, and medical licensing boards, it serves as formal verification of your linguistic ability.
++                The Goethe-Zertifikat is one of the most widely used German certificates. It is commonly accepted for visas, study and work, although the institution you apply to decides which certificates it accepts, so check its current requirements first.
+               </p>
+               <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
+                 At German Learning School, we distinguish between standard language learning courses, targeted exam preparation, diagnostic practice tests, and the official examination itself:
+diff --git a/app/layout.jsx b/app/layout.jsx
+index 8bf5173..7400396 100644
+--- a/app/layout.jsx
++++ b/app/layout.jsx
+@@ -11,13 +11,13 @@ export const metadata = {
+     default: 'German Language Course in Pakistan | German Learning School',
+     template: '%s | German Learning School',
+   },
+-  description: 'Learn German online in Pakistan with live A1–B2 classes, expert teachers, exam preparation, practice sessions and flexible batches at German Learning School.',
++  description: 'Learn German online in Pakistan with live A1–B2 Zoom classes, Goethe and telc exam prep, free practice tests and flexible batches at German Learning School.',
+   alternates: {
+     canonical: 'https://germanlearningschool.com/',
+   },
+   openGraph: {
+     title: 'German Language Course in Pakistan | German Learning School',
+-    description: 'Learn German online in Pakistan with live A1–B2 classes, expert teachers, exam preparation, practice sessions and flexible batches at German Learning School.',
++    description: 'Learn German online in Pakistan with live A1–B2 Zoom classes, Goethe and telc exam prep, free practice tests and flexible batches at German Learning School.',
+     // No `url` here on purpose: a global og:url would be inherited by every
+     // route without its own openGraph block and point them all at the
+     // homepage. Each route sets og:url from its canonical (see src/lib/seo.js).
+diff --git a/app/page.jsx b/app/page.jsx
+index 6999b4f..799f1b7 100644
+--- a/app/page.jsx
++++ b/app/page.jsx
+@@ -8,13 +8,13 @@ export const metadata = {
+   title: {
+     absolute: 'German Language Course in Pakistan | German Learning School',
+   },
+-  description: 'Learn German online in Pakistan with live A1–B2 classes, expert teachers, exam preparation, practice sessions and flexible batches at German Learning School.',
++  description: 'Learn German online in Pakistan with live A1–B2 Zoom classes, Goethe and telc exam prep, free practice tests and flexible batches at German Learning School.',
+   alternates: {
+     canonical: 'https://germanlearningschool.com/',
+   },
+   openGraph: {
+     title: 'German Language Course in Pakistan | German Learning School',
+-    description: 'Learn German online in Pakistan with live A1–B2 classes, expert teachers, exam preparation, practice sessions and flexible batches at German Learning School.',
++    description: 'Learn German online in Pakistan with live A1–B2 Zoom classes, Goethe and telc exam prep, free practice tests and flexible batches at German Learning School.',
+     url: 'https://germanlearningschool.com/',
+     siteName: 'German Learning School',
+     locale: 'en_PK',
+@@ -23,7 +23,7 @@ export const metadata = {
+   twitter: {
+     card: 'summary_large_image',
+     title: 'German Language Course in Pakistan | German Learning School',
+-    description: 'Learn German online in Pakistan with live A1–B2 classes, expert teachers, exam preparation, practice sessions and flexible batches at German Learning School.',
++    description: 'Learn German online in Pakistan with live A1–B2 Zoom classes, Goethe and telc exam prep, free practice tests and flexible batches at German Learning School.',
+     images: [DEFAULT_OG_IMAGE.url],
+   },
+ };
+diff --git a/app/telc-exam-preparation/page.jsx b/app/telc-exam-preparation/page.jsx
+index 7f8f017..a33ea8b 100644
+--- a/app/telc-exam-preparation/page.jsx
++++ b/app/telc-exam-preparation/page.jsx
+@@ -43,7 +43,7 @@ export const metadata = withPageOpenGraph({
+ const telcFaqs = [
+   {
+     q: 'What is a telc German examination?',
+-    a: 'telc (The European Language Certificates) is a standardized language testing system aligned with the CEFR framework. telc German certificates are recognized by German embassies, employers, vocational training centers (Ausbildung), and universities for visas, work permits, and study admission.'
++    a: 'telc (The European Language Certificates) is a standardized language testing system aligned with the CEFR framework. telc German certificates are widely used for visas, work, vocational training (Ausbildung) and study, but acceptance depends on the German mission, employer, recognition authority or university you apply to, so check its current requirements before booking.'
+   },
+   {
+     q: 'Is telc accepted for German visas and university admission?',
+diff --git a/public/llms.txt b/public/llms.txt
+index e14769b..1d50f15 100644
+--- a/public/llms.txt
++++ b/public/llms.txt
+@@ -1,6 +1,6 @@
+ # German Learning School
+ 
+-> German Learning School is an online German language school based in Pakistan, focused on making German easy to learn for Pakistani beginners through structured, live-taught Zoom classes. It offers a complete German language course track from absolute beginner (A1) through upper-intermediate (B2), built specifically for Pakistani students preparing for visas, university admission, skilled-worker migration, or the Goethe, telc, ÖSD and TestDaF exams. The school teaches all four core skills (reading, writing, listening, speaking) with weekly live classes, structured practice materials, and dedicated exam-preparation tracks, rather than a self-study app.
++> German Learning School is an online German language school based in Pakistan, teaching Pakistani learners through structured, live-taught Zoom classes. It offers a complete German language course track from absolute beginner (A1) through upper-intermediate (B2), built specifically for Pakistani students preparing for visas, university admission, skilled-worker migration, or the Goethe, telc, ÖSD and TestDaF exams. The school teaches all four core skills (reading, writing, listening, speaking) with weekly live classes, structured practice materials, and dedicated exam-preparation tracks, rather than a self-study app.
+ 
+ ## Key facts
+ - Name: German Learning School. Website: https://germanlearningschool.com
+@@ -13,14 +13,14 @@
+ ## Who this is for
+ - Pakistani students who want to learn German online in Pakistan from zero, with live teacher-led classes rather than self-study apps.
+ - Students preparing for a Germany student visa, work visa, or Ausbildung (vocational training) who need a specific CEFR level (A1-B2) certified.
+-- Healthcare professionals (doctors and nurses) preparing for the telc B2 Medizin / Pflege exam required for German medical license recognition.
++- Healthcare professionals (doctors and nurses) building general German to B2 before medical German exams such as telc Deutsch B2·C1 Medizin or B1·B2 Pflege; which exams count for recognition depends on the federal state.
+ - Anyone comparing German language schools in Pakistan and looking for a structured, exam-focused course rather than informal tutoring.
+ 
+ ## Courses
+-- [German A1 Course](https://germanlearningschool.com/courses/german-a1): The easiest starting point to learn German in Pakistan from complete beginner level, live classes, batch schedule, and fees.
++- [German A1 Course](https://germanlearningschool.com/courses/german-a1): The starting level for complete beginners learning German in Pakistan: live classes, batch schedule, and fees.
+ - [German A2 Course](https://germanlearningschool.com/courses/german-a2): Elementary-level German course, live classes and exam preparation.
+-- [German B1 Course](https://germanlearningschool.com/courses/german-b1): Intermediate-level German course for visa and university language requirements.
+-- [German B2 Course](https://germanlearningschool.com/courses/german-b2): Upper-intermediate German course, commonly required for work and study visas.
++- [German B1 Course](https://germanlearningschool.com/courses/german-b1): Intermediate German course; B1 is normally required for the Ausbildung (vocational training) visa.
++- [German B2 Course](https://germanlearningschool.com/courses/german-b2): Upper-intermediate German course for study, professional work and as the base for medical German exams.
+ - [All Courses & Fees](https://germanlearningschool.com/courses): Full list of current German language course batches, schedules, and pricing in Pakistan.
+ - [German A1 Syllabus](https://germanlearningschool.com/german-a1-syllabus): What the A1 level covers (grammar, vocabulary, the four skills) and how the Goethe-Zertifikat A1 and telc Deutsch A1 exams are structured and scored.
+ 
+@@ -36,7 +36,7 @@ German Learning School is an independent preparation provider. It is not an exam
+ 
+ ## Learning Resources
+ - [Free Resources](https://germanlearningschool.com/resources): Free German vocabulary lists and grammar (case) reference tables — a good starting point for anyone trying to learn German online for free before committing to a course.
+-- [Practice Tests](https://germanlearningschool.com/practice-tests): Interactive German practice tests by level (A1-B2) covering reading, vocabulary, grammar, and speaking.
++- [Practice Tests](https://germanlearningschool.com/practice-tests): Interactive German practice tests by level (A1-B2) covering grammar, vocabulary and reading, with instant scores.
+ - Level practice tests: [A1](https://germanlearningschool.com/practice-tests/german-a1), [A2](https://germanlearningschool.com/practice-tests/german-a2), [B1](https://germanlearningschool.com/practice-tests/german-b1), [B2](https://germanlearningschool.com/practice-tests/german-b2).
+ - [Noun Builder](https://germanlearningschool.com/practice-tests/noun-builder): Flashcard practice for German nouns and their articles (der, die, das).
+ - [German Translator Tool](https://germanlearningschool.com/translator): Free online German translation tool.
+diff --git a/src/components/CourseLevelPage.jsx b/src/components/CourseLevelPage.jsx
+index a3a3847..d58ddd7 100644
+--- a/src/components/CourseLevelPage.jsx
++++ b/src/components/CourseLevelPage.jsx
+@@ -261,7 +261,7 @@ export default async function CourseLevelPage({ level }) {
+                     <Link href="/blog/what-german-level-do-you-need-for-a-germany-work-visa-a1-to-c1-explained" className="p-4 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl transition flex items-center justify-between group block">
+                       <div>
+                         <h3 className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">What German Level Do You Need for a Germany Work Visa?</h3>
+-                        <p className="text-xs text-slate-400 mt-0.5">Why B1 is the key milestone for German vocational training (Ausbildung) and job seeker visas.</p>
++                        <p className="text-xs text-slate-400 mt-0.5">Where B1 fits for Ausbildung, the Opportunity Card and other work routes.</p>
+                       </div>
+                       <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-400 shrink-0 ml-4" />
+                     </Link>
+@@ -275,7 +275,7 @@ export default async function CourseLevelPage({ level }) {
+                     <Link href="/blog/goethe-vs-telc-which-german-exam-should-you-choose-in-pakistan" className="p-4 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl transition flex items-center justify-between group block">
+                       <div>
+                         <h3 className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">Goethe vs telc: Which German Exam Should You Choose in Pakistan?</h3>
+-                        <p className="text-xs text-slate-400 mt-0.5">Exam formats and modular re-take policies for intermediate learners.</p>
++                        <p className="text-xs text-slate-400 mt-0.5">How to choose between Goethe and telc based on who asks for your certificate.</p>
+                       </div>
+                       <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-400 shrink-0 ml-4" />
+                     </Link>
+diff --git a/src/components/Footer.jsx b/src/components/Footer.jsx
+index 86fb538..a6eeec7 100644
+--- a/src/components/Footer.jsx
++++ b/src/components/Footer.jsx
+@@ -22,7 +22,7 @@ export default function Footer({ currentLang, setActiveTab }) {
+             <Link href="/" className="flex items-center space-x-3 cursor-pointer">
+               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-950 p-[1px] shadow-lg flex items-center justify-center shrink-0 border border-amber-500/20 overflow-hidden">
+                 {settings?.logo_url ? (
+-                  <img src={settings.logo_url} alt="Logo" className="w-full h-full object-cover scale-[1.2]" />
++                  <img src={settings.logo_url} alt="German Learning School logo" className="w-full h-full object-cover scale-[1.2]" />
+                 ) : (
+                   <span className="text-xl">🇩🇪</span>
+                 )}
+diff --git a/src/components/Navbar.jsx b/src/components/Navbar.jsx
+index 7742468..638bb18 100644
+--- a/src/components/Navbar.jsx
++++ b/src/components/Navbar.jsx
+@@ -111,7 +111,7 @@ export default function Navbar({
+                 {settings?.logo_url ? (
+                   <img
+                     src={settings.logo_url}
+-                    alt="Logo"
++                    alt="German Learning School logo"
+                     className="w-full h-full object-contain scale-[1.4]"
+                     style={{ width: '100%', height: '100%' }}
+                     loading="eager"
+@@ -384,7 +384,7 @@ export default function Navbar({
+                 {settings?.logo_url ? (
+                   <img
+                     src={settings.logo_url}
+-                    alt="Logo"
++                    alt="German Learning School logo"
+                     className="w-full h-full object-contain scale-[1.4]"
+                     style={{ width: '100%', height: '100%' }}
+                     loading="eager"
+diff --git a/src/mockData/seedData.js b/src/mockData/seedData.js
+index 77763de..71d4f06 100644
+--- a/src/mockData/seedData.js
++++ b/src/mockData/seedData.js
+@@ -542,17 +542,17 @@ export const initialFaqs = [
+   {
+     category: '100% Online Classes',
+     q: 'What if I miss a live Zoom class due to load shedding or internet outage?',
+-    a: 'Every live session is recorded in HD and uploaded to your student portal within 2 hours, so you never miss a lecture.'
++    a: 'Live sessions are recorded, so you can watch a class you missed and revise it later.'
+   },
+   {
+     category: 'Goethe & Visa Exams',
+     q: 'Are your courses aligned with Goethe, telc, and ÖSD exams?',
+-    a: 'Yes. Our curriculum is aligned with the official CEFR frameworks of the Goethe-Zertifikat, telc, and ÖSD examination standards required for German Embassy visa applications in Islamabad and Karachi. We provide targeted preparation for these official exams.'
++    a: 'Yes. Our courses follow the CEFR levels (A1–B2) used by the Goethe-Zertifikat, telc and ÖSD exams, and we prepare you for each exam\'s format. Which certificate and level you need depends on your visa route, employer or university, so check its current requirements. We provide preparation only; you book the official exam with the exam provider.'
+   },
+   {
+     category: 'Enrollment & Fees',
+     q: 'How do I complete my enrollment and receive payment details?',
+-    a: 'Simply click "Enroll Now" (03421189593) on any course card or form, and our admissions team will instantly assist you on WhatsApp.'
++    a: 'Simply click "Enroll Now" (03421189593) on any course card or form, and our admissions team will assist you on WhatsApp.'
+   },
+   {
+     category: 'Enrollment & Fees',
+@@ -562,16 +562,21 @@ export const initialFaqs = [
+   {
+     category: 'Course Duration & Schedule',
+     q: 'How long does it take to complete German A1, A2, or B1?',
+-    a: 'Foundational courses like <a href="/courses/german-a1" class="text-amber-400 hover:underline font-semibold">German A1</a> and <a href="/courses/german-a2" class="text-amber-400 hover:underline font-semibold">German A2</a> typically take 6 to 8 weeks depending on whether you join regular or weekend batches. Intermediate levels like <a href="/courses/german-b1" class="text-amber-400 hover:underline font-semibold">German B1</a> typically span 8 to 10 weeks of structured instruction.'
++    a: 'Foundational courses like <a href="/courses/german-a1" class="text-amber-400 hover:underline font-semibold">German A1</a> and <a href="/courses/german-a2" class="text-amber-400 hover:underline font-semibold">German A2</a> typically take 6 to 8 weeks depending on whether you join regular or weekend batches. <a href="/courses/german-b1" class="text-amber-400 hover:underline font-semibold">German B1</a> typically takes 8 to 10 weeks and <a href="/courses/german-b2" class="text-amber-400 hover:underline font-semibold">German B2</a> 10 to 12 weeks of live instruction.'
+   },
+   {
+     category: 'Goethe & Visa Exams',
+     q: 'How do your courses prepare students for official Goethe-Zertifikat and telc exams?',
+-    a: 'Our courses provide module-by-module preparation for Reading (Lesen), Listening (Hören), Writing (Schreiben), and Speaking (Sprechen). Students practice with authentic timed mock exams, letter-writing evaluation, and oral exam drills under our dedicated <a href="/goethe-exam-preparation" class="text-amber-400 hover:underline font-semibold">Goethe exam preparation</a> module.'
++    a: 'Our courses provide module-by-module preparation for Reading (Lesen), Listening (Hören), Writing (Schreiben), and Speaking (Sprechen). Students practise with timed mock exams in the exam format, letter-writing feedback and oral exam drills under our dedicated <a href="/goethe-exam-preparation" class="text-amber-400 hover:underline font-semibold">Goethe exam preparation</a> module.'
+   },
+   {
+     category: '100% Online Classes',
+     q: 'Can I join online German classes from Karachi, Lahore, Islamabad, or other Pakistani cities?',
+-    a: 'Yes. All classes are conducted 100% live online via Zoom, allowing students located in Karachi, Lahore, Islamabad, Rawalpindi, Peshawar, Multan, Faisalabad, and across Pakistan to participate without travel. This provides thorough preparation from home for official exams conducted at Goethe-Institut Karachi, Goethe-Zentrum Islamabad, or other certified examination centers across Pakistan.'
++    a: 'Yes. All classes are conducted 100% live online via Zoom, allowing students located in Karachi, Lahore, Islamabad, Rawalpindi, Peshawar, Multan, Faisalabad, and across Pakistan to participate without travel. We teach online only and have no physical campus, so you prepare from home and then sit the official exam at a Goethe, telc or ÖSD exam centre of your choice.'
++  },
++  {
++    category: 'Goethe & Visa Exams',
++    q: 'Which German level do I need to move to Germany?',
++    a: 'It depends on your route. The Opportunity Card (Chancenkarte) needs at least A1 German or B2 English, the vocational training (Ausbildung) visa normally needs B1, the spouse visa often needs basic German (A1), and doctors usually need B2 plus a medical language exam. Requirements change, so see our <a href="/german-language-requirements-germany" class="text-amber-400 hover:underline font-semibold">German language requirements for Germany</a> guide and confirm with the official source.'
+   }
+ ];
+diff --git a/src/views/About.jsx b/src/views/About.jsx
+index f335014..9e993ca 100644
+--- a/src/views/About.jsx
++++ b/src/views/About.jsx
+@@ -107,7 +107,7 @@ export default function About({ currentLang, setActiveTab }) {
+                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-red-400" />
+                 </h3>
+                 <p className="text-xs text-slate-400 leading-relaxed">
+-                  Learn about our qualified instructors specializing in live Zoom classes, Goethe and telc exam preparation, and interactive German coaching.
++                  Learn about our instructors and how they teach live Zoom classes, Goethe and telc exam preparation, and interactive German coaching.
+                 </p>
+                 <span className="inline-flex items-center gap-1 text-xs font-bold text-red-400 pt-1">
+                   View Faculty Members &rarr;
+diff --git a/src/views/Home.jsx b/src/views/Home.jsx
+index 070361b..0efb7ee 100644
+--- a/src/views/Home.jsx
++++ b/src/views/Home.jsx
+@@ -122,7 +122,7 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
+               <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl group">
+                 <Image
+                   src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?auto=format&fit=crop&w=800&q=80"
+-                  alt="Students attending live online German language class in Pakistan"
++                  alt="Person learning German in an online video class"
+                   width={800}
+                   height={420}
+                   priority
+@@ -134,6 +134,7 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
+                 <div className="absolute inset-0 flex items-center justify-center">
+                   <button 
+                     onClick={onOpenTrialModal}
++                    aria-label="Book a free trial class"
+                     className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg shadow-red-500/40 hover:scale-110 transition duration-300 border border-red-400"
+                   >
+                     <Play className="w-7 h-7 fill-current ml-1" />
+-- 
+2.43.0
+
+
+From 9a6015bf923c8f7e5d7a0ab64b7804b935856f1f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Sep 2026 16:43:33 +0500
+Subject: [PATCH 3/3] seo: course instance mode, forward-compatible Article
+ dateModified, optimise practice-test hero image
+
+- Course schema: add hasCourseInstance with courseMode Online (classes are live online)
+- Article schema: dateModified uses updated_at when the column exists, else created_at
+- Serve the 1.7 MB decorative Berlin gate PNG through next/image
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01V5igHLLjwd2WDHgJ62BBjG
+---
+ app/blog/[slug]/page.jsx           | 3 ++-
+ src/components/CourseLevelPage.jsx | 4 ++++
+ src/views/PracticeTests.jsx        | 3 ++-
+ 3 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/app/blog/[slug]/page.jsx b/app/blog/[slug]/page.jsx
+index 6b3b215..bc9a54e 100644
+--- a/app/blog/[slug]/page.jsx
++++ b/app/blog/[slug]/page.jsx
+@@ -99,7 +99,8 @@ export default async function BlogPostPage({ params }) {
+     "description": post.meta_description || post.summary,
+     "image": post.image ? [post.image] : [],
+     "datePublished": post.created_at,
+-    "dateModified": post.created_at,
++    // blog_posts has no updated_at column yet; once it exists it is used here.
++    "dateModified": post.updated_at || post.created_at,
+     // "German Learning School Team" (the default byline) is the school itself,
+     // not a person, so it points at the Organization entity.
+     "author": isTeamAuthor(post.author)
+diff --git a/src/components/CourseLevelPage.jsx b/src/components/CourseLevelPage.jsx
+index d58ddd7..b29a82d 100644
+--- a/src/components/CourseLevelPage.jsx
++++ b/src/components/CourseLevelPage.jsx
+@@ -50,6 +50,10 @@ export default async function CourseLevelPage({ level }) {
+     "name": content.h1,
+     "description": content.overview,
+     "provider": ORGANIZATION_REF,
++    "hasCourseInstance": {
++      "@type": "CourseInstance",
++      "courseMode": "Online"
++    },
+     ...(course?.price ? {
+       "offers": {
+         "@type": "Offer",
+diff --git a/src/views/PracticeTests.jsx b/src/views/PracticeTests.jsx
+index 6cd56b7..ee16619 100644
+--- a/src/views/PracticeTests.jsx
++++ b/src/views/PracticeTests.jsx
+@@ -8,6 +8,7 @@ import {
+   LogOut, LayoutDashboard, Languages, MessageCircle, Brain, Volume2
+ } from 'lucide-react';
+ import Link from 'next/link';
++import Image from 'next/image';
+ import ChapterVocabEngine from '../components/ChapterVocabEngine';
+ import ReadingTestEngine from '../components/ReadingTestEngine';
+ import AlphabetNumbersEngine from '../components/AlphabetNumbersEngine';
+@@ -833,7 +834,7 @@ export default function PracticeTests() {
+         <div className="max-w-6xl mx-auto w-full mt-4 flex-1 animate-fade-in">
+           <section className="relative isolate min-h-[290px] overflow-hidden rounded-[2rem] border border-slate-800 bg-gradient-to-br from-[#101c35] via-slate-900 to-slate-950 px-6 py-10 sm:px-10 sm:py-12 lg:min-h-[330px] shadow-2xl shadow-black/30">
+             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 z-0 h-72 w-72 rounded-full bg-amber-500/15 blur-3xl" />
+-            <div aria-hidden="true" className="absolute inset-y-0 right-0 z-0 hidden w-[58%] items-end justify-end overflow-hidden sm:flex"><img src="/berlin-gate.png" alt="" className="h-full w-full object-contain object-right-bottom opacity-95" /><div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent" /></div>
++            <div aria-hidden="true" className="absolute inset-y-0 right-0 z-0 hidden w-[58%] items-end justify-end overflow-hidden sm:flex"><Image src="/berlin-gate.png" alt="" fill sizes="(min-width: 640px) 58vw, 1px" className="object-contain object-right-bottom opacity-95" /><div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent" /></div>
+             <div className="relative z-10 max-w-3xl">
+               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+-- 
+2.43.0
+

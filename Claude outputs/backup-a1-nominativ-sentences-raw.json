@@ -1,0 +1,234 @@
+{
+  "id": "064524e3-f9a1-4dd6-8182-788e600f90d8",
+  "level": "A1",
+  "topic_number": 1,
+  "topic_title": "Nominativ Sentences",
+  "description": "Practice translating essential German nominative sentences, focusing on subject pronouns, sein/haben, and basic noun articles.",
+  "question_count": 10,
+  "questions": [
+    {
+      "id": "gt-a1-t01-001",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "der Lehrer - teacher"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "freundlich - friendly"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Der Lehrer is nominative masculine. The verb sein is conjugated as ist and appears in the second position.",
+      "target_german": "",
+      "accepted_answers": [
+        "Der Lehrer ist nett.",
+        "Die Lehrerin ist freundlich."
+      ],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-002",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "die Frau - woman"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": []
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Die Frau is feminine nominative. Use ist with the singular subject.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-003",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "das Kind - child"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "klein - small"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Das Kind is neuter nominative. The adjective klein follows ist without an ending here.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-004",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "der Mann - man"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "müde - tired"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Der Mann is masculine nominative. The verb is ist and müde is the predicate adjective.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-005",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "der Student - student"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": []
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Die Studenten is plural nominative. Use sind with a plural subject.",
+      "target_german": "",
+      "accepted_answers": [
+        "Die Studentinnen und Studenten sind hier."
+      ],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-006",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "der Vater - father"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": []
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Mein Vater is masculine nominative. Use ist for the singular subject.",
+      "target_german": "",
+      "accepted_answers": [
+        "Mein Vater ist zuhause."
+      ],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-007",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "das Buch - book"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "neu - new"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Das Buch is neuter nominative. The predicate adjective neu has no ending after ist.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-008",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "das Kind - child"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "glücklich - happy"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Die Kinder is plural nominative. Use sind with plural subjects.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-009",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "der Kaffee - coffee"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "heiß - hot"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Der Kaffee is masculine nominative. Use ist with this singular subject.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    },
+    {
+      "id": "gt-a1-t01-010",
+      "hints": {
+        "notes": "",
+        "nouns": [
+          "die Blume - flower"
+        ],
+        "verbs": [
+          "sein - to be"
+        ],
+        "adjectives": [
+          "schön - beautiful"
+        ]
+      },
+      "level": "A1",
+      "topic": "Nominativ Sentences",
+      "difficulty": "Easy",
+      "explanation": "Die Blumen is plural nominative. Use sind with plural subjects.",
+      "target_german": "",
+      "accepted_answers": [],
+      "english_sentence": ""
+    }
+  ],
+  "is_active": true,
+  "created_at": "2026-10-19T11:44:05.612147+00:00",
+  "updated_at": "2026-10-20T19:50:09.164+00:00"
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { BookOpen, PlayCircle, Loader2, CheckCircle, AlertCircle, ArrowLeft, RotateCcw, Type, List, CheckSquare, XCircle, Trophy, MessageSquarePlus, Send, X, Check } from 'lucide-react';
+import { BookOpen, PlayCircle, Loader2, CheckCircle, AlertCircle, ArrowLeft, RotateCcw, Type, List, CheckSquare, XCircle, Trophy, MessageSquarePlus, Send, X, Check, Flame } from 'lucide-react';
+import OwlMascot from './OwlMascot';
 
 const UmlautKeyboard = ({ onInsert }) => {
   const characters = ['Ä', 'Ö', 'Ü', 'ß', 'ä', 'ö', 'ü'];
@@ -49,6 +50,10 @@ export default function ChapterVocabEngine({
   const [savedPayload, setSavedPayload] = useState(null);
   const [wordResults, setWordResults] = useState([]);
   const [timeLeft, setTimeLeft] = useState(null); // seconds remaining
+
+  // Streak tracking (mascot + flame badge)
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
 
   // Suggestion State (Detailed Review)
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(null);
@@ -182,6 +187,8 @@ export default function ChapterVocabEngine({
     setUserAnswer('');
     setWordResults([]);
     setTimeLeft(sessionTime * 60); // Set timer in seconds
+    setStreak(0);
+    setBestStreak(0);
     
     if (combined[0].testFormat === 'mcq') {
       generateMcqOptions(combined[0], combined);
@@ -208,7 +215,16 @@ export default function ChapterVocabEngine({
     const isCorrect = option === questions[currentQIndex].german;
     setFeedback(isCorrect ? 'correct' : 'incorrect');
     if (isCorrect) setScore(s => s + 1);
-    
+    if (isCorrect) {
+      setStreak(prev => {
+        const next = prev + 1;
+        setBestStreak(best => Math.max(best, next));
+        return next;
+      });
+    } else {
+      setStreak(0);
+    }
+
     // Save word result
     const currentWord = questions[currentQIndex];
     setWordResults(prev => [...prev, {
@@ -264,6 +280,15 @@ export default function ChapterVocabEngine({
     }
     setFeedback(isCorrect ? 'correct' : 'incorrect');
     if (isCorrect) setScore(s => s + 1);
+    if (isCorrect) {
+      setStreak(prev => {
+        const next = prev + 1;
+        setBestStreak(best => Math.max(best, next));
+        return next;
+      });
+    } else {
+      setStreak(0);
+    }
 
     // Save word result
     const currentWord = questions[currentQIndex];
@@ -455,6 +480,8 @@ export default function ChapterVocabEngine({
     setActiveSuggestionIdx(null);
     setSuggestionMsg(null);
     setSubmittedSuggestions({});
+    setStreak(0);
+    setBestStreak(0);
   };
 
   if (loading) {
@@ -784,6 +811,9 @@ export default function ChapterVocabEngine({
             />
           </div>
           <p className="text-slate-400 text-sm font-bold">{percentage}% Accuracy</p>
+          <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-amber-400 bg-amber-500/10 px-4 py-1.5 rounded-full border border-amber-500/20">
+            <Flame className="w-4 h-4" /> Best Streak: {bestStreak}
+          </div>
           {userType === 'free' ? (
             <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
               <CheckCircle className="w-3.5 h-3.5" /> Saved to your learner account
@@ -938,7 +968,7 @@ export default function ChapterVocabEngine({
         <div className="text-sm font-bold text-slate-300">
           Question {currentQIndex + 1} of {questions.length}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {/* Countdown Timer Badge */}
           <div className={`text-xs font-mono px-3 py-1.5 rounded-lg border ${
             timeLeft !== null && timeLeft <= 60
@@ -947,25 +977,36 @@ export default function ChapterVocabEngine({
           }`}>
             Time: {formatTime(timeLeft)}
           </div>
+          <div className={`flex items-center gap-1 text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors ${
+            streak > 0
+              ? 'bg-amber-500/10 text-amber-400 border-amber-500/20 animate-flame'
+              : 'bg-slate-800 text-slate-500 border-slate-700'
+          }`}>
+            <Flame className="w-3.5 h-3.5" /> {streak}
+          </div>
           <div className="text-xs font-mono bg-amber-500/10 text-amber-400 px-3 py-1.5 rounded-lg border border-amber-500/20">
             Score: {score}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 mb-12">
-        <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
+      <div className="flex items-center gap-3 mb-10">
+        <div className="flex-1 bg-slate-900 rounded-full h-5 p-[3px] overflow-hidden">
           <div
-            className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-            style={{ width: `${((currentQIndex + 1) / questions.length) * 100}%` }}
-          />
+            className="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-cyan-700 via-cyan-500 to-cyan-300 animate-pill-glow flex items-center justify-end px-2"
+            style={{ width: `${Math.max(((currentQIndex + 1) / questions.length) * 100, 10)}%` }}
+          >
+            <span className="text-[10px] font-mono font-bold text-cyan-950 whitespace-nowrap">
+              {Math.round(((currentQIndex + 1) / questions.length) * 100)}%
+            </span>
+          </div>
         </div>
-        <span className="text-[11px] font-mono text-slate-500 shrink-0">
-          {Math.round(((currentQIndex + 1) / questions.length) * 100)}%
-        </span>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center">
+        <div className="flex justify-center mb-2">
+          <OwlMascot status={feedback === 'correct' ? 'correct' : feedback === 'incorrect' ? 'incorrect' : 'idle'} size={90} />
+        </div>
         <div className="text-center mb-12">
           {currentQ.testFormat === 'type_en' ? (
              <div className="inline-block px-3 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold uppercase tracking-wider mb-4 border border-blue-500/20">

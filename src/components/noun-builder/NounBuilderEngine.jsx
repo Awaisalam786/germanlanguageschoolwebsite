@@ -6,6 +6,7 @@ import {
   Volume2, ImageOff, Trophy, RotateCcw, Sparkles, BookOpen, X, Flame, Play, ArrowLeft
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
+import OwlMascot from '../OwlMascot';
 
 const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const SESSION_SIZES = [10, 20, 30];
@@ -51,6 +52,9 @@ const NounBuilderEngine = () => {
   // --- Streak tracking ---
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
+
+  // --- Transient mascot reaction after rating a card ---
+  const [lastFeedback, setLastFeedback] = useState(null); // 'correct' | 'incorrect' | null
 
   // Results tracking (in-memory for the session, eventually goes to db)
   const [results, setResults] = useState({});
@@ -130,6 +134,7 @@ const NounBuilderEngine = () => {
     setResults({});
     setStreak(0);
     setBestStreak(0);
+    setLastFeedback(null);
   };
 
   // --- Quit back to the setup screen ---
@@ -138,6 +143,7 @@ const NounBuilderEngine = () => {
     setSessionNouns([]);
     setCurrentIndex(0);
     setShowDetails(false);
+    setLastFeedback(null);
   };
 
   const handleNext = () => {
@@ -156,6 +162,7 @@ const NounBuilderEngine = () => {
 
   const handleRecordResult = (status) => {
     setResults(prev => ({ ...prev, [currentNoun.id]: status }));
+    setLastFeedback(status === 'known' ? 'correct' : 'incorrect');
     if (status === 'known') {
       setStreak(prev => {
         const next = prev + 1;
@@ -165,8 +172,12 @@ const NounBuilderEngine = () => {
     } else {
       setStreak(0);
     }
-    setCurrentIndex(prev => prev + 1);
-    setShowDetails(false);
+    // Let the mascot react briefly before moving to the next card.
+    setTimeout(() => {
+      setCurrentIndex(prev => prev + 1);
+      setShowDetails(false);
+      setLastFeedback(null);
+    }, 900);
   };
 
   const handleRestart = () => {
@@ -175,6 +186,7 @@ const NounBuilderEngine = () => {
     setResults({});
     setStreak(0);
     setBestStreak(0);
+    setLastFeedback(null);
   };
 
   // --- "Practice the tricky ones" starts a focused follow-up session made
@@ -188,6 +200,7 @@ const NounBuilderEngine = () => {
     setResults({});
     setStreak(0);
     setBestStreak(0);
+    setLastFeedback(null);
   };
 
   const playPronunciation = () => {
@@ -425,16 +438,21 @@ const NounBuilderEngine = () => {
           </div>
 
           {/* Progress */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex-1 bg-slate-900 rounded-full h-5 p-[3px] overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-                style={{ width: `${progress}%` }}
-              />
+                className="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-cyan-700 via-cyan-500 to-cyan-300 animate-pill-glow flex items-center justify-end px-2"
+                style={{ width: `${Math.max(progress, 8)}%` }}
+              >
+                <span className="text-[10px] font-mono font-bold text-cyan-950 whitespace-nowrap">
+                  {Math.round(progress)}%
+                </span>
+              </div>
             </div>
-            <span className="text-[11px] font-mono text-slate-500 shrink-0">
-              {Math.round(progress)}%
-            </span>
+          </div>
+
+          <div className="flex justify-center mb-2">
+            <OwlMascot status={lastFeedback || 'idle'} size={80} />
           </div>
 
           {/* Main Flashcard */}
@@ -526,13 +544,15 @@ const NounBuilderEngine = () => {
                   <div className="pt-4 flex items-center justify-center gap-4">
                     <button
                       onClick={() => handleRecordResult('needs_practice')}
-                      className="flex-1 py-4 px-4 bg-red-500/10 hover:bg-red-500/20 active:scale-[0.98] text-red-400 border border-red-500/30 font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+                      disabled={lastFeedback !== null}
+                      className="flex-1 py-4 px-4 bg-red-500/10 hover:bg-red-500/20 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-red-400 border border-red-500/30 font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
                     >
                       <XCircle className="w-5 h-5" /> Need Practice
                     </button>
                     <button
                       onClick={() => handleRecordResult('known')}
-                      className="flex-1 py-4 px-4 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-[0.98] text-emerald-400 border border-emerald-500/30 font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+                      disabled={lastFeedback !== null}
+                      className="flex-1 py-4 px-4 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-emerald-400 border border-emerald-500/30 font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
                     >
                       <CheckCircle className="w-5 h-5" /> I Know It
                     </button>

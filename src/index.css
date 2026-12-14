@@ -188,6 +188,66 @@
   animation: popCorrect 0.35s ease-out both;
 }
 
+/* Owl mascot + celebratory feedback, used on practice-test and noun-builder sessions */
+@keyframes owlBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-owl-bounce {
+  animation: owlBounce 1.4s ease-in-out infinite;
+}
+
+@keyframes owlWingFlapL {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+.animate-owl-wing-l {
+  transform-origin: 20px 48px;
+  animation: owlWingFlapL 1.4s ease-in-out infinite;
+}
+
+@keyframes owlWingFlapR {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(16deg); }
+}
+.animate-owl-wing-r {
+  transform-origin: 110px 48px;
+  animation: owlWingFlapR 1.4s ease-in-out infinite;
+}
+
+@keyframes owlDroop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(3px) rotate(-2deg); }
+}
+.animate-owl-droop {
+  animation: owlDroop 1.8s ease-in-out infinite;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-6px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(58px) rotate(360deg); opacity: 0; }
+}
+.animate-confetti {
+  animation: confettiFall 1.5s ease-in infinite;
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.1) rotate(2deg); }
+}
+.animate-flame {
+  animation: flameFlicker 1.1s ease-in-out infinite;
+}
+
+/* Teal-cyan glowing progress pill */
+@keyframes pillGlowTeal {
+  0%, 100% { box-shadow: 0 0 10px 2px rgba(34, 211, 238, 0.5); }
+  50% { box-shadow: 0 0 18px 5px rgba(34, 211, 238, 0.85); }
+}
+.animate-pill-glow {
+  animation: pillGlowTeal 1.6s ease-in-out infinite;
+}
+
 /* Blog article body (HTML from the CMS, rendered in src/views/BlogPost.jsx).
    The `prose-*` utilities on that container need @tailwindcss/typography,
    which is not installed, so section headings inside articles rendered at

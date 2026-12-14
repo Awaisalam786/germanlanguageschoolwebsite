@@ -1,0 +1,180 @@
+FINAL COPY — READY TO PASTE INTO ADMIN BLOG CMS
+For approved items 1, 2 and 3.
+
+Nothing has been entered into the CMS, Supabase, or any file — this is copy only, for your review.
+All three URLs, slugs and H1s below are preserved exactly as they are live today unless a specific
+proposed change is called out. No fees, exam-centre status, official partnerships, or completion
+guarantees are stated anywhere below; course hours are shown strictly as class hours, never as a
+guaranteed timeline. All three articles remain separate — nothing is merged, and no new post is created.
+
+================================================================================
+ITEM 1 — A1–B2 REALISTIC TIMELINE
+================================================================================
+
+Existing title: How Long Does It Take to Learn German A1 to B2? | German Learning School
+Existing URL (unchanged): https://germanlearningschool.com/blog/how-long-does-it-take-to-learn-german-from-a1-to-b2-a-realistic-timeline
+Proposed title: No change necessary — the title itself is accurate; only the internal hour/pace
+figures needed correcting.
+H1: No change necessary ("How Long Does It Take to Learn German from A1 to B2? A Realistic Timeline").
+
+Meta description:
+- Before: "A realistic, honest timeline for going from zero German to B2 — how many hours each level
+  actually takes and what changes the estimate."
+- After: "A realistic, honest timeline for going from zero German to B2 — our actual class hours per
+  level, and what changes how fast you progress."
+
+Complete revised sections (HTML, ready to paste over the existing two tables and their surrounding
+paragraphs):
+
+<p>Ads and course brochures love to promise &ldquo;fluent in 6 months.&rdquo; How fast you actually move through A1 to B2 depends heavily on how many hours a week you put in &mdash; and on what those hours really represent.</p>
+
+<h2>Our Course Hours: A1 to B2 Breakdown</h2>
+<p>These are German Learning School's own structured live-online class hours for each course, not a general industry estimate:</p>
+<table>
+<tr><th>Level</th><th>Course Length</th><th>Cumulative Class Hours</th></tr>
+<tr><td><a href="https://germanlearningschool.com/courses/german-a1">A1</a></td><td>80 hours / 8 weeks</td><td>80 hours</td></tr>
+<tr><td><a href="https://germanlearningschool.com/courses/german-a2">A2</a></td><td>80 hours / 8 weeks</td><td>160 hours</td></tr>
+<tr><td><a href="https://germanlearningschool.com/courses/german-b1">B1</a></td><td>100 hours / 10 weeks</td><td>260 hours</td></tr>
+<tr><td><a href="https://germanlearningschool.com/courses/german-b2">B2</a></td><td>120 hours / 12 weeks</td><td>380 hours total</td></tr>
+</table>
+<p>These are structured class hours only &mdash; they don't include homework, revision, or speaking practice outside class, and they are not a guarantee of fluency or exam success. How quickly those hours turn into real ability depends on how consistently you study and practice between classes.</p>
+
+<h2>Study Pace: How Long Our Course Track Actually Takes</h2>
+<p>The table below translates our 380 total class hours into an approximate calendar timeline at different weekly commitments. These are estimates derived from our own course hours, not a guaranteed completion time:</p>
+<table>
+<tr><th>Weekly Commitment</th><th>Approx. Time to Complete A1&ndash;B2 (380 class hours)</th></tr>
+<tr><td>Intensive (15&ndash;20 hours/week)</td><td>~19&ndash;25 weeks (about 4.5&ndash;6 months)</td></tr>
+<tr><td>Standard, Live Online (5&ndash;8 hours/week)</td><td>~48&ndash;76 weeks (about 11&ndash;18 months)</td></tr>
+<tr><td>Self-Study / Casual (2&ndash;4 hours/week)</td><td>~95&ndash;190 weeks (about 22&ndash;44 months)</td></tr>
+</table>
+<p>For most learners attending live interactive classes a few times a week, alongside homework and revision, completing our A1&ndash;B2 course track realistically takes around <strong>11 to 18 months</strong> of steady study &mdash; not the unrealistic &ldquo;6 months&rdquo; some brochures advertise. Three hours a week for a year beats a burst of ten hours a week for a month followed by two months of nothing: consistency, not intensity alone, is what actually moves you through the levels.</p>
+
+Internal linking recommendations:
+- Keep existing links on each level name to its course page (shown inline in the table above):
+  /courses/german-a1, /courses/german-a2, /courses/german-b1, /courses/german-b2.
+- Optional addition (not required, offered for consideration): one closing sentence linking to exam
+  prep for readers whose goal is a certificate, e.g.:
+  <p>If your goal is a Goethe or telc certificate at the end of this track, see our <a href="https://germanlearningschool.com/goethe-exam-preparation">Goethe exam preparation</a> or <a href="https://germanlearningschool.com/telc-exam-preparation">telc exam preparation</a> pages for exam-specific guidance.</p>
+
+What changed and why: the old hours table (ranges like "60–100h," a "540–650 cumulative hours" total
+cited only to an unlinked "Goethe-Institut course framework") didn't match this school's own real
+course data and didn't even add up internally. It's replaced with the verified 80+80+100+120 = 380-hour
+total, and the pace table is recalculated arithmetically from that same 380-hour figure so it no longer
+disagrees with the post's own "bottom line" sentence (previously "12–16 months" in one place and
+"12–18 months" in another — now consistently 11–18 months everywhere). Every number traces back to
+this school's own already-verified course lengths; nothing external or unsourced was introduced.
+
+================================================================================
+ITEM 2a — GOETHE VS TELC (THE DEEP COMPARISON)
+================================================================================
+
+Existing title: Goethe vs telc: Which Exam? | German Learning School
+Existing URL (unchanged): https://germanlearningschool.com/blog/goethe-vs-telc-which-german-exam-should-you-choose-in-pakistan
+Proposed title: Goethe vs telc in Pakistan: Full Comparison & How to Choose | German Learning School
+H1: No change necessary — the existing H1 ("Goethe vs telc: Which German Exam Should You Choose in
+Pakistan?") already differentiates this post well.
+
+Meta description:
+- Before: "Compare Goethe and telc in Pakistan. Learn about exam formats, certificate acceptance, and
+  how to choose for your visa, work or study goal."
+- After: "A detailed Goethe vs telc comparison for Pakistan: exam centres, format, retake rules, and a
+  5-step decision checklist for your visa, job or university goal."
+
+Complete revised sections (HTML — two small additions; nothing else in this post needs to change):
+
+Insert near the top, right after the opening paragraph(s) and before the main comparison table:
+
+<p><em>This guide focuses specifically on comparing Goethe and telc. If you're weighing all four major German exams &mdash; Goethe, telc, TestDaF and &Ouml;SD &mdash; see our <a href="https://germanlearningschool.com/blog/goethe-vs-telc-vs-testdaf-vs-osd-which-german-exam">complete German exam comparison guide</a> instead.</em></p>
+
+Insert near the end, alongside the existing closing CTAs:
+
+<p>Weighing all four exams, not just these two? Read our <a href="https://germanlearningschool.com/blog/goethe-vs-telc-vs-testdaf-vs-osd-which-german-exam">Goethe vs telc vs TestDaF vs &Ouml;SD overview</a>.</p>
+
+Not included in this round: this post's internal contradiction on telc retake rules (flagged in the
+earlier audit) is a separate, not-yet-approved item — I haven't verified telc's current retake policy
+against telc.net, so no replacement wording for that is included here.
+
+Internal linking recommendation: add one link forward to Post 7
+(https://germanlearningschool.com/blog/goethe-vs-telc-vs-testdaf-vs-osd-which-german-exam), as shown
+above — this is the only new internal link needed for this post.
+
+What changed and why: title and meta sharpened so this post reads clearly as the deep, two-exam
+comparison, with an explicit pointer to the 4-exam overview for readers who need it — resolving the
+query overlap with Post 7 without merging, redirecting, or removing either URL.
+
+================================================================================
+ITEM 2b — GOETHE VS TELC VS TESTDAF VS ÖSD (THE 4-EXAM OVERVIEW)
+================================================================================
+
+Existing title: Goethe vs telc vs TestDaF vs ÖSD: Which German Exam to Choose | German Learning School
+Existing URL (unchanged): https://germanlearningschool.com/blog/goethe-vs-telc-vs-testdaf-vs-osd-which-german-exam
+Proposed title: No change recommended as the default (protects this URL's existing ranking signal).
+OPTIONAL, still pending your separate yes/no (flagged as optional in the original remediation plan,
+not yet approved either way):
+  → "German Exams Compared: Goethe vs telc vs TestDaF vs ÖSD | German Learning School"
+  Tell me if you want this optional title change included; otherwise the title stays exactly as it is
+  today.
+H1: No change either way — the existing H1 ("Goethe vs telc vs TestDaF vs ÖSD: Which German Exam
+Should You Take?") works as the hub framing regardless of which title option you choose.
+
+Meta description:
+- Before: "Confused between Goethe, telc, TestDaF and ÖSD? Here's a plain breakdown of who administers
+  each exam, what they're for, and which one fits your goal."
+- After: "Confused between Goethe, telc, TestDaF and ÖSD? A clear side-by-side breakdown of who runs
+  each exam, what it's for, and which fits your goal — plus a deep dive if you're only weighing Goethe
+  vs telc."
+
+Complete revised section (HTML — replaces the existing "telc" subsection, which currently repeats the
+Goethe-vs-telc comparison points and the telc Pflege/Medizin/Hochschule aside also found in Post 3):
+
+<h3>telc</h3>
+<p>telc Deutsch exams are offered at several CEFR levels (A1&ndash;C1) through telc GmbH's partner centres, and include special-purpose exams such as telc Pflege (for nursing professionals) and telc Medizin (for doctors). If you're specifically weighing Goethe against telc for a visa, job, or university requirement, see our full <a href="https://germanlearningschool.com/blog/goethe-vs-telc-which-german-exam-should-you-choose-in-pakistan">Goethe vs telc comparison</a> for exam centres, format differences, and a step-by-step decision checklist.</p>
+
+Internal linking recommendation: this one link back to Post 3
+(https://germanlearningschool.com/blog/goethe-vs-telc-which-german-exam-should-you-choose-in-pakistan)
+is the only change needed here — it replaces duplicated content with a pointer to the deeper page.
+
+What changed and why: the "telc" subsection currently duplicates material that lives more fully in
+Post 3, which is the actual source of the cannibalization. Shortening it to a brief factual summary
+plus a link keeps this post's role as the broad 4-exam overview distinct from Post 3's role as the
+deep 2-exam comparison — no URL, redirect, or merge involved.
+
+================================================================================
+ITEM 3 — TELC B2 MEDIZIN
+================================================================================
+
+Existing title (unchanged): telc B2 Medizin: Medical German Exam for Doctors & Nurses | German
+Learning School
+Existing URL (unchanged): https://germanlearningschool.com/blog/telc-b2-medizin-the-medical-german-exam-pakistani-doctors-and-nurses-need-for-germany
+Proposed title: No change, per the approved recommendation — content expansion rather than a title
+change, to protect this URL's existing ranking signal.
+H1: No change — the clarification is handled within the new subsection below, not by reframing the
+top of the post.
+
+Meta description:
+- Before (as captured in the audit; opening ~132 characters): "What is telc B2/C1 Medizin, who needs
+  it, and how does it fit into getting your Approbation or nursing license…"
+- After: "What is telc B2 Medizin, who needs it, and how does it differ from the nurse-specific telc
+  Pflege exam? A clear guide to medical German exams for Approbation and nursing recognition in
+  Germany."
+
+Complete revised section (HTML — replaces the post's existing short nurse-related paragraphs with
+this expanded, clearly labeled subsection):
+
+<h3>For Nurses: telc Pflege, Not telc Medizin</h3>
+<p>Most of this guide is about telc B2 Medizin, which is designed for doctors. If you're a nurse pursuing recognition in Germany, the exam you're more likely to need is a different one: <a href="https://www.telc.net/en/language-examinations/certificate-exams/german/telc-german-b1-b2-nursing/">telc Deutsch B1&middot;B2 Pflege</a>, telc's dedicated German exam for nursing professionals. It tests reading, listening, writing and speaking at B1 and B2 level, and its content reflects everyday nursing work rather than medical-doctor terminology.</p>
+<p>Confirm with your state's recognition authority (Anerkennungsstelle) or employer exactly which exam and level they require before registering &mdash; requirements can differ by state and by role.</p>
+
+The telc Pflege URL, exam levels (B1 and B2), and description above were independently verified
+directly against telc's own official English page on 2026-12-09 — no fee is stated on that page, so
+none is claimed here, and no recognition body or guarantee is asserted.
+
+Internal linking recommendation: no change to this post's existing internal links (it already links
+to /telc-exam-preparation twice and to /courses/german-b2 once, which remain correct). The only
+addition is the external, verified telc Pflege link shown above.
+
+What changed and why: the title promises content "for Doctors & Nurses," but the post's own body
+states nurses actually need a different exam — so a nurse reading past the title would find the wrong
+exam's details. Adding a clearly labeled, dedicated nurse subsection (rather than changing the title)
+resolves the mismatch for readers while leaving the existing, possibly already-ranking title and URL
+untouched.

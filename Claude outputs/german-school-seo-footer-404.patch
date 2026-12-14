@@ -1,0 +1,213 @@
+From adb47168bc66a386cbc3c495a747aebfee8d68c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 15:54:59 +0000
+Subject: [PATCH] Improve sitemap metadata, footer navigation, and 404 page
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JqiKFe2xFConDv2axpry9X
+---
+ app/not-found.jsx         | 67 +++++++++++++++++++++++++++++++++++++++
+ app/sitemap.js            | 44 ++++++++++++++++++++++++-
+ src/components/Footer.jsx | 26 +++++++++++++--
+ 3 files changed, 133 insertions(+), 4 deletions(-)
+ create mode 100644 app/not-found.jsx
+
+diff --git a/app/not-found.jsx b/app/not-found.jsx
+new file mode 100644
+index 0000000..98ab8a5
+--- /dev/null
++++ b/app/not-found.jsx
+@@ -0,0 +1,67 @@
++import Link from 'next/link';
++import { Home, GraduationCap, CheckSquare, ShieldCheck } from 'lucide-react';
++
++export const metadata = {
++  title: 'Page Not Found',
++  robots: {
++    index: false,
++    follow: true,
++  },
++};
++
++export default function NotFound() {
++  return (
++    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center space-y-8">
++      <div className="space-y-3">
++        <span className="inline-flex px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold border border-amber-500/30">
++          404
++        </span>
++        <h1 className="text-3xl md:text-4xl font-extrabold text-white">
++          We couldn&apos;t find that page
++        </h1>
++        <p className="text-slate-300 leading-relaxed max-w-xl mx-auto">
++          The page you were looking for may have moved or no longer exists. Here are a few places to pick back up:
++        </p>
++      </div>
++
++      <div className="grid sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
++        <Link
++          href="/"
++          className="flex flex-col items-center gap-2 p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition text-slate-200 hover:text-white"
++        >
++          <Home className="w-6 h-6 text-amber-400" />
++          <span className="text-sm font-semibold">Homepage</span>
++        </Link>
++        <Link
++          href="/courses"
++          className="flex flex-col items-center gap-2 p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition text-slate-200 hover:text-white"
++        >
++          <GraduationCap className="w-6 h-6 text-amber-400" />
++          <span className="text-sm font-semibold">German Courses (A1–B2)</span>
++        </Link>
++        <Link
++          href="/practice-tests"
++          className="flex flex-col items-center gap-2 p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition text-slate-200 hover:text-white"
++        >
++          <CheckSquare className="w-6 h-6 text-amber-400" />
++          <span className="text-sm font-semibold">Free Practice Tests</span>
++        </Link>
++      </div>
++
++      <div className="pt-4 border-t border-slate-800 max-w-2xl mx-auto">
++        <p className="text-xs text-slate-500 mb-3">Preparing for an exam?</p>
++        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm">
++          <Link href="/goethe-exam-preparation" className="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-400 transition-colors">
++            <ShieldCheck className="w-4 h-4 text-amber-400/80" /> Goethe
++          </Link>
++          <span className="text-slate-700">•</span>
++          <Link href="/telc-exam-preparation" className="text-slate-300 hover:text-amber-400 transition-colors">telc</Link>
++          <span className="text-slate-700">•</span>
++          <Link href="/testdaf-preparation" className="text-slate-300 hover:text-amber-400 transition-colors">TestDaF</Link>
++          <span className="text-slate-700">•</span>
++          <Link href="/osd-exam-preparation" className="text-slate-300 hover:text-amber-400 transition-colors">ÖSD</Link>
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/app/sitemap.js b/app/sitemap.js
+index 119522e..1468193 100644
+--- a/app/sitemap.js
++++ b/app/sitemap.js
+@@ -51,20 +51,62 @@ export default async function sitemap() {
+   );
+ 
+   // Homepage and its Urdu version (/ur) declare each other as language
+-  // alternates, matching the hreflang links in their page metadata.
++  // alternates, matching the hreflang links (including x-default) in their
++  // page metadata (see app/page.jsx and app/ur/page.jsx).
+   const homeLanguages = {
+     en: `${baseUrl}`,
+     ur: `${baseUrl}/ur`,
++    'x-default': `${baseUrl}`,
++  };
++
++  // `priority` and `changeFrequency` only (no lastModified here — we don't
++  // track real edit timestamps for these static routes, and a made-up date
++  // would be misleading). Note: per Google's own Search Central documentation,
++  // Google ignores both `priority` and `changeFrequency` entirely — they are
++  // not a ranking or crawl-priority signal for Google Search. They're kept
++  // here only because they're part of the standard sitemap protocol (other
++  // crawlers/tools may read them); treat this as sitemap-spec completeness,
++  // not an SEO technique. Anything not listed falls back to the 'default'
++  // entry.
++  const priorityByRoute = {
++    '': { priority: 1.0, changeFrequency: 'daily' },
++    '/courses': { priority: 0.9, changeFrequency: 'weekly' },
++    '/courses/german-a1': { priority: 0.9, changeFrequency: 'weekly' },
++    '/courses/german-a2': { priority: 0.9, changeFrequency: 'weekly' },
++    '/courses/german-b1': { priority: 0.9, changeFrequency: 'weekly' },
++    '/courses/german-b2': { priority: 0.9, changeFrequency: 'weekly' },
++    '/practice-tests': { priority: 0.8, changeFrequency: 'weekly' },
++    '/practice-tests/german-a1': { priority: 0.7, changeFrequency: 'monthly' },
++    '/practice-tests/german-a2': { priority: 0.7, changeFrequency: 'monthly' },
++    '/practice-tests/german-b1': { priority: 0.7, changeFrequency: 'monthly' },
++    '/practice-tests/german-b2': { priority: 0.7, changeFrequency: 'monthly' },
++    '/practice-tests/noun-builder': { priority: 0.6, changeFrequency: 'monthly' },
++    '/goethe-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
++    '/telc-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
++    '/testdaf-preparation': { priority: 0.8, changeFrequency: 'monthly' },
++    '/osd-exam-preparation': { priority: 0.8, changeFrequency: 'monthly' },
++    '/german-a1-syllabus': { priority: 0.7, changeFrequency: 'monthly' },
++    '/german-language-requirements-germany': { priority: 0.7, changeFrequency: 'monthly' },
++    '/enroll': { priority: 0.7, changeFrequency: 'monthly' },
++    '/contact': { priority: 0.6, changeFrequency: 'yearly' },
++    '/about': { priority: 0.5, changeFrequency: 'yearly' },
++    '/founder': { priority: 0.4, changeFrequency: 'yearly' },
++    '/faq': { priority: 0.6, changeFrequency: 'monthly' },
++    '/blog': { priority: 0.7, changeFrequency: 'daily' },
++    default: { priority: 0.5, changeFrequency: 'monthly' },
+   };
+ 
+   const staticRouteEntries = staticRoutes
+     .filter((route) => !emptyRoutes.has(route))
+     .map((route) => ({
+       url: `${baseUrl}${route}`,
++      ...(priorityByRoute[route] || priorityByRoute.default),
+       ...(route === '' ? { alternates: { languages: homeLanguages } } : {})
+     }));
+   staticRouteEntries.splice(1, 0, {
+     url: `${baseUrl}/ur`,
++    priority: 0.9,
++    changeFrequency: 'daily',
+     alternates: { languages: homeLanguages }
+   });
+ 
+diff --git a/src/components/Footer.jsx b/src/components/Footer.jsx
+index cd13b33..2dd5f4c 100644
+--- a/src/components/Footer.jsx
++++ b/src/components/Footer.jsx
+@@ -46,13 +46,16 @@ export default function Footer({ currentLang, setActiveTab }) {
+               Quick Links
+             </h4>
+             <ul className="space-y-2 text-xs">
+-              {['home', 'courses', 'howItWorks', 'blog', 'faq', 'contact'].map((page) => (
++              {['home', 'courses', 'howItWorks', 'blog', 'faq', 'contact', 'enroll'].map((page) => (
+                 <li key={page}>
+                   <Link href={page === "home" ? "/" : "/" + page}
+                     className="hover:text-amber-400 transition-colors capitalize flex items-center gap-1.5"
+                   >
+                     <ArrowRight className="w-3 h-3 text-slate-600" />
+-                    <span>{t.nav[page] || page}</span>
++                    {/* 'enroll' has no t.nav.enroll entry — it reuses the
++                        existing, already-translated t.nav.enrollNow string
++                        instead of falling back to the raw English id. */}
++                    <span>{page === 'enroll' ? t.nav.enrollNow : (t.nav[page] || page)}</span>
+                   </Link>
+                 </li>
+               ))}
+@@ -88,13 +91,30 @@ export default function Footer({ currentLang, setActiveTab }) {
+                 </Link>
+               </li>
+               <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
+-                <div className="flex items-center gap-1.5 font-semibold text-white">
++                <div className="flex items-center gap-1.5 font-semibold text-white flex-wrap">
+                   <Link href="/goethe-exam-preparation" className="hover:text-amber-400 transition-colors">Goethe Prep</Link>
+                   <span className="text-slate-600">•</span>
+                   <Link href="/telc-exam-preparation" className="hover:text-amber-400 transition-colors">telc Prep</Link>
+                 </div>
+                 <span className="text-emerald-400 text-[10px] font-bold">100% Online</span>
+               </li>
++              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
++                <div className="flex items-center gap-1.5 font-semibold text-white flex-wrap">
++                  <Link href="/testdaf-preparation" className="hover:text-amber-400 transition-colors">TestDaF Prep</Link>
++                  <span className="text-slate-600">•</span>
++                  <Link href="/osd-exam-preparation" className="hover:text-amber-400 transition-colors">ÖSD Prep</Link>
++                </div>
++              </li>
++              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
++                <Link href="/german-a1-syllabus" className="font-semibold text-white hover:text-amber-400 transition-colors">
++                  A1 Syllabus & Exam Guide
++                </Link>
++              </li>
++              <li className="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 hover:border-amber-500/30 transition-colors">
++                <Link href="/german-language-requirements-germany" className="font-semibold text-white hover:text-amber-400 transition-colors">
++                  German for Study/Work in Germany
++                </Link>
++              </li>
+             </ul>
+           </div>
+ 
+-- 
+2.43.0
+
