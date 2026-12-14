@@ -439,8 +439,16 @@ export default function GoetheExamPreparation() {
                   <span>German A1 Exam Syllabus &amp; Topics</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </Link>
-                <Link href="/blog/how-long-does-it-take-to-learn-german-from-a1-to-b2-a-realistic-timeline" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1">
+                <Link href="/blog/how-long-does-it-take-to-learn-german-from-a1-to-b2-a-realistic-timeline" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
                   <span>German A1 to B2 Learning Timeline</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+                <Link href="/blog/how-to-book-goethe-exam-slot-in-islamabad-karachi-in-2026" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1 border-b border-slate-800">
+                  <span>How to Book a Goethe Exam Slot (Islamabad &amp; Karachi)</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+                <Link href="/blog/why-learn-german-in-2026-7-reasons-for-career-growth-university-admission" className="text-slate-300 hover:text-amber-400 flex items-center justify-between py-1">
+                  <span>Why Learn German in 2026? 7 Reasons</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </Link>
               </div>

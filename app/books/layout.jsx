@@ -3,7 +3,7 @@ import { withEmptyPageNoindex } from '../../src/lib/publicContent';
 
 const metadata = withPageOpenGraph({
   title: 'German Learning Books & Resources',
-  description: 'Recommended German learning books and study resources for A1–B2 levels and Goethe, telc and ÖSD exam preparation.',
+  description: 'Recommended German learning books, grammar guides and study resources for A1 to B2 levels, plus exam preparation materials for Goethe, telc and ÖSD candidates.',
   alternates: {
     canonical: '/books',
   },
