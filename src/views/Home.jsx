@@ -21,6 +21,7 @@ import ExamLogosRow from '../components/ExamLogosRow';
 import CourseCard from '../components/CourseCard';
 import CourseBundles from '../components/CourseBundles';
 import DemoClassBanner from '../components/DemoClassBanner';
+import GoogleReviewsWidget from '../components/GoogleReviewsWidget';
 
 export default function Home({ currentLang, setActiveTab, onOpenTrialModal, initialCourses = null, initialBundles = null }) {
   const t = translations[currentLang];
@@ -351,8 +352,13 @@ export default function Home({ currentLang, setActiveTab, onOpenTrialModal, init
           </p>
         </div>
         
-        {/* 1. Real Student Certificate Showcase with Integrated Reviews */}
+        {/* 1. Real Student Certificate Showcase */}
         <CertificateShowcase />
+
+        {/* 2. Live Google Reviews (free widget) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <GoogleReviewsWidget />
+        </div>
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS (SEO) */}
