@@ -155,8 +155,8 @@ export default function ChapterVocabEngine({
       return;
     }
 
-    // Determine target question count based on session time (avg 20s per question)
-    const targetQCount = sessionTime === 10 ? 30 : sessionTime === 20 ? 60 : 90;
+    // Determine target question count based on session time (avg 20s per question, i.e. 3/min)
+    const targetQCount = sessionTime * 3;
 
     // Distribute randomly across the 3 formats (mcq, type_de, type_en)
     const formats = ['mcq', 'type_de', 'type_en'];
@@ -608,8 +608,8 @@ export default function ChapterVocabEngine({
               
               <div className="mb-6">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Session Timer</label>
-                <div className="grid grid-cols-3 gap-3">
-                  {[10, 20, 30].map(time => (
+                <div className="grid grid-cols-4 gap-3">
+                  {[5, 10, 20, 30].map(time => (
                     <button
                       key={time}
                       onClick={() => setSessionTime(time)}
@@ -624,7 +624,7 @@ export default function ChapterVocabEngine({
                   ))}
                 </div>
                 <p className="text-xs text-slate-500 mt-2">
-                  This determines the length of the timer and automatically pulls {sessionTime === 10 ? '30' : sessionTime === 20 ? '60' : '90'} random questions from your selected pool to fit the time limit.
+                  This determines the length of the timer and automatically pulls {sessionTime * 3} random questions from your selected pool to fit the time limit.
                 </p>
               </div>
               
