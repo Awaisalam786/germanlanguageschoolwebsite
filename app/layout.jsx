@@ -32,6 +32,9 @@ export const metadata = {
   },
   verification: {
     google: 'GjivIzYmQiuTYSBSu5qg7KAt9ZiZe4_KbJvUHxbwDLc',
+    other: {
+      'business-profile-verification': 'JqgKYexegioLRBpLRiC8a6GcqqSNFU1PaJDWOapKBWM',
+    },
   }
 };
 
