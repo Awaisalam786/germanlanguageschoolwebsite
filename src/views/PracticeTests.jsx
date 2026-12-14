@@ -1024,10 +1024,12 @@ export default function PracticeTests() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 py-3 sm:flex-1 sm:justify-center sm:py-0 sm:pl-5">
-                    <div className="relative h-14 w-14 shrink-0">
-                      <svg viewBox="0 0 64 64" className="h-14 w-14 -rotate-90">
-                        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-                        <circle cx="32" cy="32" r="26" fill="none" stroke="url(#practiceCenterProgressGradient)" strokeWidth="6" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringOffset} className="transition-all duration-700" />
+                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-emerald-400/20 bg-gradient-to-br from-emerald-500/10 to-slate-950/60">
+                      <svg viewBox="0 0 64 64" className="absolute h-16 w-16 -rotate-90 drop-shadow-[0_0_6px_rgba(52,211,153,0.35)]">
+                        <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="5" />
+                        {progressPct > 0 && (
+                          <circle cx="32" cy="32" r="27" fill="none" stroke="url(#practiceCenterProgressGradient)" strokeWidth="5" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringOffset} className="transition-all duration-700" />
+                        )}
                         <defs>
                           <linearGradient id="practiceCenterProgressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stopColor="#34d399" />
@@ -1035,11 +1037,20 @@ export default function PracticeTests() {
                           </linearGradient>
                         </defs>
                       </svg>
-                      <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-emerald-300">{userType === 'free' && scoredAttempts.length ? `${averageProgress}%` : '—'}</span>
+                      {progressPct > 0 ? (
+                        <span className="relative text-sm font-extrabold text-emerald-300">{progressPct}%</span>
+                      ) : (
+                        <Trophy className="relative h-5 w-5 text-slate-500" />
+                      )}
                     </div>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Your Progress</p>
                       <p className="mt-1 text-xs text-slate-400">{userType === 'free' ? (scoredAttempts.length ? `${scoredAttempts.length} completed test${scoredAttempts.length === 1 ? '' : 's'} · average score` : 'Complete your first test to start tracking') : 'Free learner scores appear here'}</p>
+                      {progressPct > 0 && (
+                        <div className="mt-2 h-1.5 w-28 overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-700" style={{ width: `${progressPct}%` }} />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
