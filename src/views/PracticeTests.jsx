@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabaseClient';
 import {
   CheckSquare, BookOpen, Key, User,
   ArrowRight, Loader2, PlayCircle, CheckCircle, AlertCircle, Trophy,
-  LogOut, LayoutDashboard, Languages, MessageCircle, Brain, Volume2
+  LogOut, LayoutDashboard, Languages, MessageCircle, Brain, Volume2,
+  Zap, Layers, Sparkles
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -954,153 +955,285 @@ export default function PracticeTests() {
         </div>
       )}
 
-{/* ───── STEP 3: Category Selection ───── */}
+{/* ───── STEP 3: Category Selection — Dark Modern Premium Dashboard ───── */}
       {step === 3 && (
-        <div className="max-w-5xl mx-auto space-y-8 animate-fade-in w-full mt-4 flex-1">
-          <div className="mb-4">
+        <div className="relative isolate max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-fade-in w-full mt-4 flex-1 pb-24 sm:pb-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-10 z-0 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 top-24 z-0 h-72 w-72 rounded-full bg-violet-500/15 blur-3xl" />
+
+          <div className="relative z-10">
              <button onClick={goBackToLevel} className="text-sm text-slate-400 hover:text-white flex items-center gap-2 transition-colors">
               &larr; Back to Levels
             </button>
           </div>
-          <div className="relative isolate overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-[#101c35] via-slate-900 to-slate-950 p-5 text-left shadow-xl sm:p-7">
-            <h1 className="text-4xl font-extrabold text-white">
-              <span className="text-amber-400">DE</span> {selectedLevel} Practice Center
-            </h1>
-            <p className="text-sm text-slate-300">Choose a skill to practice. Build your German step by step.</p><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-400"><span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4 text-amber-400" />Improve skills</span><span className="inline-flex items-center gap-2"><CheckCircle className="h-4 w-4 text-emerald-400" />Track your progress</span><span className="inline-flex items-center gap-2"><Trophy className="h-4 w-4 text-pink-400" />Build exam confidence</span></div> {(() => { const scoredAttempts = progressAttempts.filter(attempt => attempt.percentage !== null && attempt.percentage !== undefined); const averageProgress = scoredAttempts.length ? Math.round(scoredAttempts.reduce((total, attempt) => total + Number(attempt.percentage || 0), 0) / scoredAttempts.length) : 0; const skillCount = 6 + (htmlTestsEnabled ? 2 : 0); return <div className="mx-auto grid max-w-4xl grid-cols-1 gap-3 text-left sm:grid-cols-3"><div className="rounded-2xl border border-amber-400/20 bg-slate-900/80 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Practice activities</p><p className="mt-1 text-2xl font-extrabold text-amber-400">{materials.filter(item => item.level === selectedLevel).length + readingPassages.filter(item => item.level === selectedLevel).length}</p><p className="text-xs text-slate-500">available for {selectedLevel}</p></div><div className="rounded-2xl border border-blue-400/20 bg-slate-900/80 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Skills</p><p className="mt-1 text-2xl font-extrabold text-blue-300">{skillCount}</p><p className="text-xs text-slate-500">ways to build your German</p></div><div className="rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/10 to-slate-900 p-4"><div className="flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Your progress</p><span className="text-lg font-extrabold text-emerald-300">{userType === 'free' && scoredAttempts.length ? `${averageProgress}%` : '—'}</span></div><div role="progressbar" aria-label="Average practice score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={userType === 'free' ? averageProgress : 0} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-700" style={{ width: `${userType === 'free' && scoredAttempts.length ? averageProgress : 0}%` }} /></div><p className="mt-2 text-xs text-slate-400">{userType === 'free' ? (scoredAttempts.length ? `${scoredAttempts.length} completed test${scoredAttempts.length === 1 ? '' : 's'} · average score` : 'Complete your first test to start tracking') : 'Free learner scores appear here'}</p></div></div>; })()}
+
+          {/* Hero */}
+          <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0b1222] via-[#0d1428] to-[#05070f] p-6 text-left shadow-2xl shadow-black/40 sm:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] items-center justify-end overflow-hidden opacity-70 sm:flex">
+              <Image src="/berlin-gate.webp" alt="" fill sizes="(min-width: 640px) 42vw, 1px" className="object-contain object-right" />
+              <div className="absolute inset-y-0 right-0 w-2 bg-gradient-to-b from-black via-red-600 to-amber-400 opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0b1222] via-[#0b1222]/60 to-transparent" />
+            </div>
+
+            <div className="relative z-10 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/30 bg-pink-500/15 px-3 py-1.5 text-xs font-bold text-pink-300">
+                <Zap className="h-3.5 w-3.5" /> Practice Center
+              </span>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                <span className="rounded-lg bg-amber-400 px-2 py-0.5 text-slate-950">DE</span> {selectedLevel} Practice Center
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">Choose a skill to practice. Build your German step by step.</p>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-400">
+                <span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4 text-amber-400" />Improve skills</span>
+                <span className="inline-flex items-center gap-2"><CheckCircle className="h-4 w-4 text-emerald-400" />Track your progress</span>
+                <span className="inline-flex items-center gap-2"><Trophy className="h-4 w-4 text-pink-400" />Build exam confidence</span>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          {/* Stats — glass panel with circular progress indicator */}
+          {(() => {
+            const scoredAttempts = progressAttempts.filter(attempt => attempt.percentage !== null && attempt.percentage !== undefined);
+            const averageProgress = scoredAttempts.length ? Math.round(scoredAttempts.reduce((total, attempt) => total + Number(attempt.percentage || 0), 0) / scoredAttempts.length) : 0;
+            const skillCount = 6 + (htmlTestsEnabled ? 2 : 0);
+            const activityCount = materials.filter(item => item.level === selectedLevel).length + readingPassages.filter(item => item.level === selectedLevel).length;
+            const progressPct = userType === 'free' && scoredAttempts.length ? averageProgress : 0;
+            const ringCircumference = 2 * Math.PI * 26;
+            const ringOffset = ringCircumference - (progressPct / 100) * ringCircumference;
+            return (
+              <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 shadow-xl shadow-black/20 sm:p-6">
+                <div className="flex flex-col divide-y divide-white/10 sm:flex-row sm:divide-x sm:divide-y-0">
+                  <div className="flex items-center gap-3 py-3 sm:flex-1 sm:justify-center sm:py-0 sm:pr-5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-xl font-extrabold text-white leading-none">{activityCount}</p>
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Practice Activities</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 py-3 sm:flex-1 sm:justify-center sm:py-0 sm:px-5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-400/10 text-blue-300">
+                      <Sparkles className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-xl font-extrabold text-white leading-none">{skillCount}</p>
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Skills</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 py-3 sm:flex-1 sm:justify-center sm:py-0 sm:pl-5">
+                    <div className="relative h-14 w-14 shrink-0">
+                      <svg viewBox="0 0 64 64" className="h-14 w-14 -rotate-90">
+                        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+                        <circle cx="32" cy="32" r="26" fill="none" stroke="url(#practiceCenterProgressGradient)" strokeWidth="6" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringOffset} className="transition-all duration-700" />
+                        <defs>
+                          <linearGradient id="practiceCenterProgressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#34d399" />
+                            <stop offset="100%" stopColor="#fbbf24" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-emerald-300">{userType === 'free' && scoredAttempts.length ? `${averageProgress}%` : '—'}</span>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Your Progress</p>
+                      <p className="mt-1 text-xs text-slate-400">{userType === 'free' ? (scoredAttempts.length ? `${scoredAttempts.length} completed test${scoredAttempts.length === 1 ? '' : 's'} · average score` : 'Complete your first test to start tracking') : 'Free learner scores appear here'}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Module cards */}
+          <div className="relative z-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {htmlTestsEnabled && (
               <button
                 onClick={() => navigateToContent('Grammar Test')}
-                className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-6"
+                className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-gradient-to-b from-emerald-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-emerald-400/60 hover:shadow-xl hover:shadow-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-5"
               >
-                <div className="w-20 h-20 shrink-0 bg-emerald-500/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border border-emerald-500/20">
-                  <BookOpen className="w-8 h-8 text-emerald-400" />
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-2xl bg-emerald-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg shadow-emerald-500/30 transition-transform group-hover:scale-110">
+                    <BookOpen className="h-6 w-6 text-slate-950" />
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors">Grammar Test</h3>
-                  <p className="text-sm text-slate-400">Practice grammar rules, sentence structure, and forms.</p>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-emerald-300 sm:text-base">Grammar Test</h3>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Practice grammar rules, sentence structure, and forms.</p>
                 </div>
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-[11px] font-bold text-emerald-300 transition-colors group-hover:bg-emerald-500 group-hover:text-slate-950">
+                  Start Practice <ArrowRight className="h-3 w-3" />
+                </span>
               </button>
             )}
 
             <button
               onClick={() => navigateToContent('Reading Test')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-blue-400/40 bg-gradient-to-br from-blue-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-blue-400/30 bg-gradient-to-b from-blue-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-blue-400/60 hover:shadow-xl hover:shadow-blue-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-blue-500/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border border-blue-500/20">
-                <BookOpen className="w-8 h-8 text-blue-400" />
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-blue-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30 transition-transform group-hover:scale-110">
+                  <BookOpen className="h-6 w-6 text-white" />
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">Reading</h3>
-                <p className="text-sm text-slate-400">Improve your reading comprehension with short passages.</p>
+              <div className="flex-1">
+                <h3 className="text-sm font-bold text-white transition-colors group-hover:text-blue-300 sm:text-base">Reading</h3>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Improve your reading comprehension with short passages.</p>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 px-3 py-1.5 text-[11px] font-bold text-blue-300 transition-colors group-hover:bg-blue-500 group-hover:text-white">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
 
             <button
               onClick={() => navigateToContent('Speaking Test')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-pink-400/40 bg-gradient-to-br from-pink-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-pink-400/50 hover:shadow-xl hover:shadow-pink-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-pink-400/30 bg-gradient-to-b from-pink-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-pink-400/60 hover:shadow-xl hover:shadow-pink-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-pink-500/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border border-pink-500/20">
-                <MessageCircle className="w-8 h-8 text-pink-400" />
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-pink-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-pink-600 shadow-lg shadow-pink-500/30 transition-transform group-hover:scale-110">
+                  <MessageCircle className="h-6 w-6 text-white" />
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-white mb-1 group-hover:text-pink-400 transition-colors">Live Speaking Practice (WhatsApp)</h3>
-                <p className="text-sm text-slate-400">Join our community to practice speaking with others.</p>
+              <div className="flex-1">
+                <h3 className="text-sm font-bold text-white transition-colors group-hover:text-pink-300 sm:text-base">Live Speaking Practice (WhatsApp)</h3>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Join our community to practice speaking with others.</p>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-pink-500/15 px-3 py-1.5 text-[11px] font-bold text-pink-300 transition-colors group-hover:bg-pink-500 group-hover:text-white">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
 
             <button
               onClick={() => setStep('vocab_engine')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-amber-500/20">
-                <Brain className="w-8 h-8 text-slate-950" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">Vocabulary</h3>
-                  <span className="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded-full uppercase">New</span>
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-amber-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 shadow-lg shadow-amber-500/30 transition-transform group-hover:scale-110">
+                  <Brain className="h-6 w-6 text-slate-950" />
                 </div>
-                <p className="text-sm text-slate-400">Select multiple vocabulary chapters and test yourself in MCQ or Typing mode.</p>
               </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-center gap-1.5">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">Vocabulary</h3>
+                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-400">New</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Select multiple vocabulary chapters and test yourself in MCQ or Typing mode.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-300 transition-colors group-hover:bg-amber-500 group-hover:text-slate-950">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
 
             <Link
               href="/practice-tests/noun-builder"
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-blue-400/40 bg-gradient-to-br from-blue-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-blue-400/30 bg-gradient-to-b from-blue-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-blue-400/60 hover:shadow-xl hover:shadow-blue-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/20">
-                <Languages className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">Noun Builder</h3>
-                  <span className="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-[10px] font-bold rounded-full uppercase">New</span>
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-blue-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30 transition-transform group-hover:scale-110">
+                  <Languages className="h-6 w-6 text-white" />
                 </div>
-                <p className="text-sm text-slate-400">Master German nouns and their articles (der, die, das) with interactive flashcards.</p>
               </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-center gap-1.5">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-blue-300 sm:text-base">Noun Builder</h3>
+                  <span className="rounded-full bg-blue-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-blue-400">New</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Master German nouns and their articles (der, die, das) with interactive flashcards.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 px-3 py-1.5 text-[11px] font-bold text-blue-300 transition-colors group-hover:bg-blue-500 group-hover:text-white">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </Link>
 
             <button
               onClick={() => setStep('grammar_engine')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-gradient-to-b from-emerald-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-emerald-400/60 hover:shadow-xl hover:shadow-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-emerald-500/20">
-                <Brain className="w-8 h-8 text-slate-950" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">Grammar</h3>
-                  <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-full uppercase">New</span>
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-emerald-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg shadow-emerald-500/30 transition-transform group-hover:scale-110">
+                  <Brain className="h-6 w-6 text-slate-950" />
                 </div>
-                <p className="text-sm text-slate-400">Master grammar rules with interactive exercises and real-time checking.</p>
               </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-center gap-1.5">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-emerald-300 sm:text-base">Grammar</h3>
+                  <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-400">New</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Master grammar rules with interactive exercises and real-time checking.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-[11px] font-bold text-emerald-300 transition-colors group-hover:bg-emerald-500 group-hover:text-slate-950">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
 
             <button
               onClick={() => setStep('grammar_translation_engine')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-teal-400/40 bg-gradient-to-br from-teal-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-teal-400/50 hover:shadow-xl hover:shadow-teal-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-teal-400/30 bg-gradient-to-b from-teal-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-teal-400/60 hover:shadow-xl hover:shadow-teal-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-teal-500/20">
-                <Languages className="w-8 h-8 text-slate-950" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-xl font-bold text-white group-hover:text-teal-400 transition-colors">Sentence Translation</h3>
-                  <span className="px-2 py-0.5 bg-teal-500/20 text-teal-400 text-[10px] font-bold rounded-full uppercase">New</span>
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-teal-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-600 shadow-lg shadow-teal-500/30 transition-transform group-hover:scale-110">
+                  <Languages className="h-6 w-6 text-slate-950" />
                 </div>
-                <p className="text-sm text-slate-400">Translate English sentences into German with base-form verb and noun hints.</p>
               </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-center gap-1.5">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-teal-300 sm:text-base">Sentence Translation</h3>
+                  <span className="rounded-full bg-teal-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-400">New</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Translate English sentences into German with base-form verb and noun hints.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-teal-500/15 px-3 py-1.5 text-[11px] font-bold text-teal-300 transition-colors group-hover:bg-teal-500 group-hover:text-slate-950">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
 
             {htmlTestsEnabled && (
               <button
                 onClick={() => navigateToContent('Vocab Test')}
-                className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-6"
+                className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-5"
               >
-                <div className="w-20 h-20 shrink-0 bg-amber-500/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border border-amber-500/20">
-                  <Languages className="w-8 h-8 text-amber-400" />
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-2xl bg-amber-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 shadow-lg shadow-amber-500/30 transition-transform group-hover:scale-110">
+                    <Languages className="h-6 w-6 text-slate-950" />
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-1 group-hover:text-amber-400 transition-colors">Vocab Test</h3>
-                  <p className="text-sm text-slate-400">Test your vocabulary and word meaning skills.</p>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">Vocab Test</h3>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Test your vocabulary and word meaning skills.</p>
                 </div>
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-300 transition-colors group-hover:bg-amber-500 group-hover:text-slate-950">
+                  Start Practice <ArrowRight className="h-3 w-3" />
+                </span>
               </button>
             )}
 
             <button
               onClick={() => setStep('alphabet_engine')}
-              className="group relative flex min-h-[184px] items-center gap-5 overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/[0.20] via-slate-900 to-slate-900 p-5 text-left shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-6"
+              className="group relative flex min-h-[220px] flex-col items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-gradient-to-b from-amber-500/10 via-slate-900/90 to-slate-950 p-4 text-center shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:p-5"
             >
-              <div className="w-20 h-20 shrink-0 bg-amber-500/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border border-amber-500/20">
-                <Volume2 className="w-8 h-8 text-amber-400" />
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-amber-500/40 blur-xl opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 shadow-lg shadow-amber-500/30 transition-transform group-hover:scale-110">
+                  <Volume2 className="h-6 w-6 text-slate-950" />
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-white mb-1 group-hover:text-amber-400 transition-colors">Alphabets Sounding, Counting</h3>
-                <p className="text-sm text-slate-400">Practice German alphabet and numbers pronunciation.</p>
+              <div className="flex-1">
+                <h3 className="text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">Alphabets Sounding, Counting</h3>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Practice German alphabet and numbers pronunciation.</p>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-300 transition-colors group-hover:bg-amber-500 group-hover:text-slate-950">
+                Start Practice <ArrowRight className="h-3 w-3" />
+              </span>
             </button>
           </div>
         </div>
