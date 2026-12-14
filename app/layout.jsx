@@ -88,6 +88,11 @@ export default function RootLayout({ children }) {
         <link rel="dns-prefetch" href="https://owczimivgmivvmsqxpko.supabase.co" />
         <SchemaMarkup schema={orgSchema} />
         <SchemaMarkup schema={websiteSchema} />
+        {/* Rampify on-site visit/conversion tracker — cookie-free, no consent
+            banner needed. Lets Rampify report real visits and conversions
+            per page alongside the Search Console clicks/impressions it
+            already pulls. */}
+        <script defer src="https://www.rampify.dev/tracker.js" data-site-id="6da64879-dbad-4987-9a59-b77c7705e7a4"></script>
       </head>
       <body className="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
         <GlobalStateProvider>

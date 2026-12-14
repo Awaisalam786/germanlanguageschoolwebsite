@@ -5,7 +5,7 @@ import SchemaMarkup from '../../src/components/SchemaMarkup';
 
 export const metadata = withPageOpenGraph({
   title: 'Free German Practice Tests',
-  description: 'Free German practice tests for A1, A2, B1 and B2 with instant scores. Plus a free noun/article trainer, vocabulary quizzes and grammar practice — no signup required to try.',
+  description: 'Free German practice tests for A1 to B2 with instant scores, plus a free noun/article trainer, vocabulary quizzes and grammar practice — no signup required.',
   alternates: {
     canonical: '/practice-tests',
   },
