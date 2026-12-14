@@ -84,6 +84,26 @@ export default function PracticeTests() {
   useEffect(() => {
     fetchMaterials();
 
+    const params = new URLSearchParams(window.location.search);
+    const requestedLevel = params.get('level')?.toUpperCase();
+    const requestedSkill = params.get('skill')?.toLowerCase();
+    const validLevels = ['A1', 'A2', 'B1', 'B2'];
+    const skillSteps = {
+      grammar: 'grammar_engine',
+      vocabulary: 'vocab_engine',
+      reading: 4,
+      speaking: 4,
+    };
+    const skillCategories = { reading: 'Reading Test', speaking: 'Speaking Test' };
+    const hasLevel = validLevels.includes(requestedLevel);
+    const hasSkill = hasLevel && Object.hasOwn(skillSteps, requestedSkill);
+
+    if (hasLevel) {
+      setSelectedLevel(requestedLevel);
+      setUserType('anonymous');
+      if (hasSkill && skillCategories[requestedSkill]) setSelectedCategory(skillCategories[requestedSkill]);
+    }
+
     // Check for existing Supabase Auth session first
     const initAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -98,7 +118,7 @@ export default function PracticeTests() {
         setAuthUser(user);
         setStoredFreeUser(profile);
         setUserType('free');
-        setStep(2); // Skip directly to level selection
+        setStep(hasSkill ? skillSteps[requestedSkill] : hasLevel ? 3 : 2);
       } else {
         // Fallback: check localStorage for saved session
         const savedUser = localStorage.getItem('gls_free_user');
@@ -106,10 +126,13 @@ export default function PracticeTests() {
           try {
             setStoredFreeUser(JSON.parse(savedUser));
             setUserType('free');
-            setStep(2);
+            setStep(hasLevel ? (hasSkill ? skillSteps[requestedSkill] : 3) : 2);
           } catch (e) {
             console.error(e);
           }
+        } else if (hasLevel) {
+          setUserType('anonymous');
+          setStep(hasSkill ? skillSteps[requestedSkill] : 3);
         }
       }
     };
@@ -263,7 +286,7 @@ export default function PracticeTests() {
     setErrorMsg('');
     setStoredFreeUser(null);
     setUserType('anonymous');
-    setStep(2);
+    setStep(selectedLevel ? 3 : 2);
   };
 
   const verifyAccessCode = async (e) => {
@@ -610,7 +633,7 @@ export default function PracticeTests() {
               Free German Practice Tests (A1–B2)
             </h1>
             <h2 className="text-4xl font-extrabold text-white">Before You Begin</h2>
-            <p className="text-sm text-slate-300">Choose how you want to track your progress.</p>
+            <p className="text-sm text-slate-300">Create an account to save your scores, or start practicing free as a guest. Sign-up is optional.</p>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-6">
@@ -639,9 +662,9 @@ export default function PracticeTests() {
                 </button>
                 <button
                   onClick={startGuestPractice}
-                  className="pt-2 text-xs font-semibold text-slate-400 underline decoration-slate-600 underline-offset-4 transition hover:text-white"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-950/30 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
-                  Practice as guest without saving
+                  <PlayCircle className="h-4 w-4" /> Practice free as a guest — no sign-up required
                 </button>
               </div>
             </div>
@@ -955,7 +978,7 @@ export default function PracticeTests() {
                 <MessageCircle className="w-8 h-8 text-pink-400" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-1 group-hover:text-pink-400 transition-colors">Speaking</h3>
+                <h3 className="text-xl font-bold text-white mb-1 group-hover:text-pink-400 transition-colors">Live Speaking Practice (WhatsApp)</h3>
                 <p className="text-sm text-slate-400">Join our community to practice speaking with others.</p>
               </div>
             </button>
@@ -1463,6 +1486,8 @@ export default function PracticeTests() {
           <Link href="/telc-exam-preparation" className="hover:text-amber-400 transition-colors">telc Exam Preparation</Link>
           <span className="text-slate-700">•</span>
           <Link href="/testdaf-preparation" className="hover:text-amber-400 transition-colors">TestDaF Preparation</Link>
+          <span className="text-slate-700">•</span>
+          <Link href="/osd-exam-preparation" className="hover:text-amber-400 transition-colors">ÖSD Exam Preparation</Link>
         </div>
       </div>
     </div>

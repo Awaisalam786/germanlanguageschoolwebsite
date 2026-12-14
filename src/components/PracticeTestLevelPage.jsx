@@ -120,11 +120,11 @@ export default function PracticeTestLevelPage({ level }) {
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
               <Link
-                href="/practice-tests"
+                href={`/practice-tests?level=${level}`}
                 className="px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm sm:text-base rounded-xl shadow-lg shadow-amber-500/20 hover:shadow-xl hover:shadow-amber-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
               >
                 <PlayCircle className="w-5 h-5 fill-current" />
-                <span>Start {level} Practice Test</span>
+                <span>Start Free {level} Practice Test</span>
               </Link>
               <Link
                 href={`/courses/german-${level.toLowerCase()}`}
@@ -134,6 +134,8 @@ export default function PracticeTestLevelPage({ level }) {
                 <span>View German {level} Course & Fees</span>
               </Link>
             </div>
+
+            <p className="text-xs text-slate-400">Free practice. No sign-up required.</p>
 
             <div className="pt-2">
               <p className="text-xs text-slate-400 leading-relaxed bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
@@ -147,7 +149,9 @@ export default function PracticeTestLevelPage({ level }) {
         <section className="bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 space-y-6 shadow-xl">
           <div className="flex items-center gap-3">
             <Compass className="w-6 h-6 text-amber-400" />
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">German {level} Practice Test Overview</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              {content.overviewHeading || `German ${level} Practice Test Overview`}
+            </h2>
           </div>
           <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
             {content.overview}
@@ -176,7 +180,9 @@ export default function PracticeTestLevelPage({ level }) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <div className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">Curriculum &amp; Question Format</div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">What Does the {level} Test Cover?</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+                {content.curriculumHeading || `What Does the ${level} Test Cover?`}
+              </h2>
             </div>
             <Link href="/practice-tests" className="text-xs text-amber-400 hover:underline flex items-center gap-1 font-semibold">
               Launch Interactive Testing Portal <ArrowRight className="w-3.5 h-3.5" />
@@ -203,7 +209,9 @@ export default function PracticeTestLevelPage({ level }) {
         <section className="bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 space-y-6 shadow-xl">
           <div className="flex items-center gap-3">
             <BookOpen className="w-6 h-6 text-amber-400" />
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">German {level} Grammar &amp; Vocabulary</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              {content.grammarHeading || `German ${level} Grammar & Vocabulary`}
+            </h2>
           </div>
           <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
             {content.grammarVocab}
@@ -537,7 +545,7 @@ export default function PracticeTestLevelPage({ level }) {
           </p>
           <div className="flex justify-center gap-4 pt-2">
             <Link
-              href="/practice-tests"
+              href={`/practice-tests?level=${level}`}
               className="px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-lg hover:scale-105"
             >
               Start {level} Practice Test Now

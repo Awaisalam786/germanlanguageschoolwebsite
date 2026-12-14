@@ -19,10 +19,10 @@ export const metadata = withPageOpenGraph({
 });
 
 const osdLevels = [
-  { level: 'A1', name: 'ÖSD Zertifikat A1 (ZA1)', text: 'Two modules: a written exam (reading, listening, writing) and an oral exam (speaking). Aimed at learners aged 14 and over.', course: '/courses/german-a1' },
-  { level: 'A2', name: 'ÖSD Zertifikat A2 (ZA2)', text: 'Elementary German for familiar, routine situations. Builds on A1 and prepares you for B1.', course: '/courses/german-a2' },
-  { level: 'B1', name: 'ÖSD Zertifikat B1 (ZB1)', text: 'Four modules: reading, listening, writing and speaking. Developed jointly by ÖSD, the University of Fribourg and the Goethe-Institut, and also offered at Goethe exam centres as the Goethe-Zertifikat B1.', course: '/courses/german-b1' },
-  { level: 'B2', name: 'ÖSD Zertifikat B2 (ZB2)', text: 'Upper-intermediate German. ÖSD also offers a B2 version for nursing and medical professions (ZB2/PMB).', course: '/courses/german-b2' },
+  { level: 'A1', name: 'ÖSD Zertifikat A1 (ZA1)', text: 'Two modules: a written exam (reading, listening, writing) and an oral exam (speaking). Aimed at learners aged 14 and over.', course: '/courses/german-a1', test: '/practice-tests/german-a1' },
+  { level: 'A2', name: 'ÖSD Zertifikat A2 (ZA2)', text: 'Elementary German for familiar, routine situations. Builds on A1 and prepares you for B1.', course: '/courses/german-a2', test: '/practice-tests/german-a2' },
+  { level: 'B1', name: 'ÖSD Zertifikat B1 (ZB1)', text: 'Four modules: reading, listening, writing and speaking. Developed jointly by ÖSD, the University of Fribourg and the Goethe-Institut, and also offered at Goethe exam centres as the Goethe-Zertifikat B1.', course: '/courses/german-b1', test: '/practice-tests/german-b1' },
+  { level: 'B2', name: 'ÖSD Zertifikat B2 (ZB2)', text: 'Upper-intermediate German. ÖSD also offers a B2 version for nursing and medical professions (ZB2/PMB).', course: '/courses/german-b2', test: '/practice-tests/german-b2' },
 ];
 
 const osdFaqs = [
@@ -140,7 +140,10 @@ export default function OsdExamPreparation() {
                 <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">CEFR {item.level}</span>
                 <h3 className="text-lg font-bold text-white">{item.name}</h3>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{item.text}</p>
-                <Link href={item.course} className="inline-block text-xs sm:text-sm font-semibold text-amber-400 hover:underline">German {item.level} course</Link>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm font-semibold">
+                  <Link href={item.course} className="text-amber-400 hover:underline">German {item.level} course</Link>
+                  <Link href={item.test} className="text-slate-300 hover:text-amber-400 hover:underline">German {item.level} practice test</Link>
+                </div>
               </div>
             ))}
           </div>

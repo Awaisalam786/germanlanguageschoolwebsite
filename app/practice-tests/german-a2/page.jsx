@@ -3,15 +3,15 @@ import { withPageOpenGraph } from '../../../src/lib/seo';
 
 export const metadata = withPageOpenGraph({
   title: {
-    absolute: 'German A2 Practice Test Online | Free German Test',
+    absolute: 'German A2 Practice & Grammar Exercises | Free Online Test',
   },
-  description: 'Practice German A2 online with free interactive tests. Evaluate your elementary grammar, past tense, and everyday vocabulary for Goethe A2 exam preparation.',
+  description: 'Practice German A2 online with free grammar exercises and mock tests. Master the Perfekt tense, Dative case, and vocabulary for Goethe and telc A2 exam prep.',
   alternates: {
     canonical: '/practice-tests/german-a2',
   },
   openGraph: {
-    title: 'German A2 Practice Test Online | Free German Test',
-    description: 'Practice German A2 online with free interactive tests. Evaluate your elementary grammar, past tense, and everyday vocabulary for Goethe A2 exam preparation.',
+    title: 'German A2 Practice & Grammar Exercises | Free Online Test',
+    description: 'Practice German A2 online with free grammar exercises and mock tests. Master the Perfekt tense, Dative case, and vocabulary for Goethe and telc A2 exam prep.',
     url: 'https://germanlearningschool.com/practice-tests/german-a2',
     siteName: 'German Learning School',
     locale: 'en_PK',
@@ -19,8 +19,8 @@ export const metadata = withPageOpenGraph({
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'German A2 Practice Test Online | Free German Test',
-    description: 'Practice German A2 online with free interactive tests. Evaluate your elementary grammar, past tense, and everyday vocabulary for Goethe A2 exam preparation.',
+    title: 'German A2 Practice & Grammar Exercises | Free Online Test',
+    description: 'Practice German A2 online with free grammar exercises and mock tests. Master the Perfekt tense, Dative case, and vocabulary for Goethe and telc A2 exam prep.',
   },
 });
 
