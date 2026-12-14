@@ -236,10 +236,13 @@ export default function ChapterVocabEngine({
 
     const normalizeAnswer = (str) => {
       let normalized = (str || '').trim().toLowerCase().replace(/[.,;!?]+$/, '');
-      if (isEnglish && normalized.startsWith('to ')) {
-        normalized = normalized.substring(3).trim();
-      }
-      if (!isEnglish) {
+      if (isEnglish) {
+        // Optional leading "to" (infinitive marker) and "the/a/an" (articles) —
+        // accepted whether the user types them or not. Runs twice to also
+        // catch combos like "to the".
+        normalized = normalized.replace(/^(to|the|a|an)\s+/i, '').trim();
+        normalized = normalized.replace(/^(to|the|a|an)\s+/i, '').trim();
+      } else {
         normalized = normalized.replace(/^(der|die|das|ein|eine)\s+/i, '').trim();
       }
       return normalized;
