@@ -107,6 +107,23 @@ export default function ChapterVocabEngine({
     }
   }, [testStarted, finished, timeLeft, saving]);
 
+  // Browser/phone back-button guard: once the test is running, pressing
+  // back should exit the test (return to the setup screen) instead of
+  // leaving the whole practice-tests page. We push one extra history
+  // entry when the test starts, and a "back" while the test is active
+  // is intercepted to reset the engine instead of actually navigating
+  // away. A second back press (now that the guard entry is consumed)
+  // behaves normally and leaves the page.
+  useEffect(() => {
+    if (!testStarted) return;
+    window.history.pushState({ vocabTestGuard: true }, '');
+    const handlePopState = () => {
+      resetEngine();
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [testStarted]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   const startTest = () => {
     // Get active chapters based on mode

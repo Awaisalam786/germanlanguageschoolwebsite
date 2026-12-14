@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import {
   CheckSquare, BookOpen, Key, User,
@@ -45,6 +45,34 @@ export default function PracticeTests() {
   const [materials, setMaterials] = useState([]);
   const [readingPassages, setReadingPassages] = useState([]);
   const [progressAttempts, setProgressAttempts] = useState([]);
+
+  // Browser/phone back-button guard: once the user moves past the very
+  // first screen (identity choice), pressing back should step out of this
+  // interactive tool and back to the identity choice, not leave the whole
+  // practice-tests page. We push one history entry the first time the user
+  // goes deeper than step 1, and a "back" while deeper is intercepted to
+  // reset to step 1 instead of actually navigating away. A second back
+  // press (now that the guard entry is consumed) behaves normally and
+  // leaves the page.
+  const backGuardPushedRef = useRef(false);
+  useEffect(() => {
+    if (step === 1) {
+      backGuardPushedRef.current = false;
+      return;
+    }
+    if (!backGuardPushedRef.current) {
+      window.history.pushState({ practiceTestsGuard: true }, '');
+      backGuardPushedRef.current = true;
+    }
+    const handlePopState = () => {
+      setUserType('');
+      setErrorMsg('');
+      setStep(1);
+      backGuardPushedRef.current = false;
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [step]);
 
   // Fetch attempts securely with Bearer token for authenticated learners
   useEffect(() => {

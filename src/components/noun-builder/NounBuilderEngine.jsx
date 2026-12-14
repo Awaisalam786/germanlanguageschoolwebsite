@@ -240,6 +240,22 @@ const NounBuilderEngine = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sessionStarted, sessionNouns.length, isComplete]);
 
+  // Browser/phone back-button guard: once a session is running, pressing
+  // back should exit to the setup screen instead of leaving the whole
+  // Noun Builder page. We push one extra history entry when the session
+  // starts, and a "back" while it's active is intercepted to return to
+  // setup instead of actually navigating away. A second back press (now
+  // that the guard entry is consumed) behaves normally and leaves the page.
+  useEffect(() => {
+    if (!sessionStarted) return;
+    window.history.pushState({ nounBuilderSessionGuard: true }, '');
+    const handlePopState = () => {
+      handleBackToSetup();
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [sessionStarted]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // The deck loads on the client, so the server-rendered HTML is the loading
   // state. Keep the page's single H1 present in every state (visually hidden
   // while loading / empty) so crawlers and screen readers always get it.
